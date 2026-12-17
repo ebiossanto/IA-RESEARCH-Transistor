@@ -1,0 +1,5 @@
+etapa,metrica,valor,unidade,criterio,status
+T-01,THD_fase_A,0.0822,%,< 1.0 (roteiro) / < 2.0 (AGENTS),PASS
+T-01,corrente_pico_fase_A,1.9120,A,-,INFO
+T-01,modulo_clarke_medio,1.9119,A,-,INFO
+T-01,ripple_clarke_std,1.47e-04,A,-,INFO

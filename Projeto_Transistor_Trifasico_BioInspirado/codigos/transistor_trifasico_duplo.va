@@ -1,0 +1,58 @@
+// ============================================================================
+// Modelo Comportamental Verilog-AMS: Transistor Trifásico Triangular Duplo
+// Topologia: Ponte Bidirecional Complementar (High-Side + Low-Side a 180°)
+// Controle: Suporte a modulação vetorial contínua e subpassos 80°+40° (F1-ATPase)
+// ============================================================================
+`include "constants.vams"
+`include "disciplines.vams"
+
+module transistor_trifasico_triangular (vdc_p, vdc_n, phase_a, phase_b, phase_c, gate_x, gate_y);
+    inout vdc_p, vdc_n, phase_a, phase_b, phase_c;
+    input gate_x, gate_y;
+    electrical vdc_p, vdc_n, phase_a, phase_b, phase_c, gate_x, gate_y;
+
+    parameter real G0 = 1.0;          // Condutância quiescente de polarização (S)
+    parameter real gm = 0.2;          // Transcondutância radial por face (S/V)
+    parameter real Vth_max = 5.0;     // Tensão máxima de saturação do gate (V)
+    parameter real C_rot = 15e-12;    // Capacitância parasita do núcleo girante (F)
+
+    real vx, vy, ag, theta;
+    real gh_a, gh_b, gh_c;
+    real gl_a, gl_b, gl_c;
+    real two_pi_3;
+
+    analog begin
+        two_pi_3 = 2.0 * `M_PI / 3.0;
+
+        // Leitura do vetor de controle ortogonal no núcleo triangular
+        vx = V(gate_x);
+        vy = V(gate_y);
+        ag = sqrt(vx*vx + vy*vy);
+        if (ag > Vth_max) ag = Vth_max;
+        theta = atan2(vy, vx);
+
+        // Projeção nas 3 faces planas (0°, 120°, 240°) — Núcleo Superior (High-Side)
+        gh_a = max(0.0, G0 + gm * ag * cos(theta));
+        gh_b = max(0.0, G0 + gm * ag * cos(theta - two_pi_3));
+        gh_c = max(0.0, G0 + gm * ag * cos(theta - 2.0 * two_pi_3));
+
+        // Núcleo Inferior Complementar (Low-Side defasado em 180°)
+        gl_a = max(0.0, G0 - gm * ag * cos(theta));
+        gl_b = max(0.0, G0 - gm * ag * cos(theta - two_pi_3));
+        gl_c = max(0.0, G0 - gm * ag * cos(theta - 2.0 * two_pi_3));
+
+        // Equações constitutivas de corrente bidirecional nos 3 braços
+        I(vdc_p, phase_a) <+ gh_a * V(vdc_p, phase_a);
+        I(phase_a, vdc_n) <+ gl_a * V(phase_a, vdc_n);
+
+        I(vdc_p, phase_b) <+ gh_b * V(vdc_p, phase_b);
+        I(phase_b, vdc_n) <+ gl_b * V(phase_b, vdc_n);
+
+        I(vdc_p, phase_c) <+ gh_c * V(vdc_p, phase_c);
+        I(phase_c, vdc_n) <+ gl_c * V(phase_c, vdc_n);
+
+        // Corrente capacitiva dinâmica do gate girante
+        I(gate_x) <+ C_rot * ddt(V(gate_x));
+        I(gate_y) <+ C_rot * ddt(V(gate_y));
+    end
+endmodule

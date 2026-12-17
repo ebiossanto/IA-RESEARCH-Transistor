@@ -1,0 +1,26 @@
+* ============================================================================
+* Subcircuito SPICE Comportamental (LTspice / Ngspice)
+* Componente: Transistor Trifásico de Núcleo Triangular Duplo (Ponte Bidirecional)
+* Pinos: VDC_P VDC_N PA PB PC GX GY
+* ============================================================================
+.SUBCKT TRANSISTOR_TRIFASICO_DUPLO VDC_P VDC_N PA PB PC GX GY PARAMS: G0=1.0 GM=0.19
+* Cálculo interno do ângulo e amplitude do campo girante
+B_THETA N_TH 0 V=atan2(V(GY), V(GX))
+B_AG    N_AG 0 V=min(5.0, hypot(V(GX), V(GY)))
+
+* Braço Fase A (0 graus) — High-Side e Low-Side complementares
+B_IHA VDC_P PA I=max(0, {G0} + {GM}*V(N_AG)*cos(V(N_TH))) * V(VDC_P, PA)
+B_ILA PA VDC_N I=max(0, {G0} - {GM}*V(N_AG)*cos(V(N_TH))) * V(PA, VDC_N)
+
+* Braço Fase B (120 graus = 2.0943951 rad)
+B_IHB VDC_P PB I=max(0, {G0} + {GM}*V(N_AG)*cos(V(N_TH) - 2.0943951)) * V(VDC_P, PB)
+B_ILB PB VDC_N I=max(0, {G0} - {GM}*V(N_AG)*cos(V(N_TH) - 2.0943951)) * V(PB, VDC_N)
+
+* Braço Fase C (240 graus = 4.1887902 rad)
+B_IHC VDC_P PC I=max(0, {G0} + {GM}*V(N_AG)*cos(V(N_TH) - 4.1887902)) * V(VDC_P, PC)
+B_ILC PC VDC_N I=max(0, {G0} - {GM}*V(N_AG)*cos(V(N_TH) - 4.1887902)) * V(PC, VDC_N)
+
+* Capacitâncias parasitas do núcleo de controle
+CGX GX 0 15p
+CGY GY 0 15p
+.ENDS TRANSISTOR_TRIFASICO_DUPLO

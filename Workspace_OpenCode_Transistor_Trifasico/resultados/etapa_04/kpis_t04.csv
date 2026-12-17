@@ -1,0 +1,7 @@
+etapa,metrica,valor,unidade,criterio,status
+T-04,T_min,325.94,K (52.79 C),-,INFO
+T-04,T_max,328.77,K (55.62 C),< 398.15 K (125 C),PASS
+T-04,T_mean,326.82,K (53.67 C),-,INFO
+T-04,T_max_agents,55.62,C,< 150 C (AGENTS.md),PASS
+T-04,nos_malha,9031,-,-,INFO
+T-04,tetraedros,47841,-,-,INFO

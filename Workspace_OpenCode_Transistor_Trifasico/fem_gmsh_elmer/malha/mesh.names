@@ -1,0 +1,5 @@
+! ----- names for bodies -----
+$ Dominio_Dieletrico = 1
+! ----- names for boundaries -----
+$ Eletrodo_Gate_Triangular = 1
+$ Canais_Estator_Externo = 2

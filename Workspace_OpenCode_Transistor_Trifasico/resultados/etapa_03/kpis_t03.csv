@@ -1,0 +1,5 @@
+etapa,metrica,valor,unidade,criterio,status
+T-03,E_max,2.4004e+05,V/m,-,INFO
+T-03,E_max,0.0024,MV/cm,<= 3.5 (HfO2),PASS
+T-03,nos_malha,7250,-,-,INFO
+T-03,triangulos,14500,-,-,INFO

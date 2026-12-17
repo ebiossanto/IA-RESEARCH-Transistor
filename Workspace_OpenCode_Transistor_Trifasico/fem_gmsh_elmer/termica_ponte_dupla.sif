@@ -1,0 +1,177 @@
+! ============================================================================
+! T-04: Análise Térmica Acoplada 3D — Ponte Triangular Dupla Coaxial
+! Ferramenta: Elmer FEM (ElmerSolver termica_ponte_dupla.sif)
+! Objetivo:
+!   Avaliar o gradiente térmico entre o Núcleo Superior (High-Side) e o
+!   Núcleo Inferior (Low-Side) separados por camada dielétrica (h-BN),
+!   verificando o critério de segurança Tj_max < 125 °C (398.15 K).
+!
+! Comandos de execução no OpenCode:
+!   gmsh -3 fem_gmsh_elmer/ponte_dupla_3d_termica.geo -o fem_gmsh_elmer/malha_3d.msh
+!   ElmerGrid 14 2 fem_gmsh_elmer/malha_3d.msh -autoclean
+!   ElmerSolver fem_gmsh_elmer/termica_ponte_dupla.sif
+! ============================================================================
+
+Header
+  CHECK KEYWORDS Warn
+  Mesh DB "." "malha_3d"
+  Include Path ""
+  Results Directory "../resultados/etapa_04"
+End
+
+Simulation
+  Max Output Level = 5
+  Coordinate System = Cartesian 3D
+  Coordinate Scaling = 1.0e-3   ! Converte milímetros (mm) da malha para metros (m)
+  Simulation Type = Steady State
+  Steady State Max Iterations = 1
+  Output Intervals = 1
+  Output File = "termica_ponte_dupla.result"
+  Post File = "termica_ponte_dupla.vtu"
+End
+
+Constants
+  Gravity(4) = 0 -1 0 9.82
+  Stefan Boltzmann = 5.670374419e-08
+  Permittivity of Vacuum = 8.8541878128e-12
+  Boltzmann Constant = 1.380649e-23
+End
+
+! ============================================================================
+! DEFINIÇÃO DOS CORPOS (VOLUMES DA MALHA)
+! ============================================================================
+Body 1
+  Target Bodies(1) = 1
+  Name = "Substrato_Ceramico_AlN"
+  Equation = 1
+  Material = 1
+  Initial Condition = 1
+End
+
+Body 2
+  Target Bodies(1) = 2
+  Name = "Nucleo_Inferior_LowSide_SiC"
+  Equation = 1
+  Material = 2
+  Body Force = 1
+  Initial Condition = 1
+End
+
+Body 3
+  Target Bodies(1) = 3
+  Name = "Camada_Isolante_hBN"
+  Equation = 1
+  Material = 3
+  Initial Condition = 1
+End
+
+Body 4
+  Target Bodies(1) = 4
+  Name = "Nucleo_Superior_HighSide_SiC"
+  Equation = 1
+  Material = 2
+  Body Force = 2
+  Initial Condition = 1
+End
+
+! ============================================================================
+! EQUAÇÃO DE TRANSFERÊNCIA DE CALOR (CONDUÇÃO 3D)
+! ============================================================================
+Solver 1
+  Equation = Heat Equation
+  Procedure = "HeatSolve" "HeatSolver"
+  Variable = Temperature
+  Calculate Loads = True
+  Exec Solver = Always
+  Stabilize = True
+  Bubbles = False
+  Lumped Mass Matrix = False
+  Optimize Bandwidth = True
+
+  Steady State Convergence Tolerance = 1.0e-6
+  Nonlinear System Convergence Tolerance = 1.0e-7
+  Nonlinear System Max Iterations = 20
+  Nonlinear System Newton After Iterations = 3
+  Nonlinear System Newton After Tolerance = 1.0e-3
+  Nonlinear System Relaxation Factor = 1.0
+
+  Linear System Solver = Direct
+End
+
+! Pós-processamento: salva temperaturas mínima, média e máxima (Tj_max) em CSV
+Solver 2
+  Exec Solver = After Simulation
+  Equation = SaveScalars
+  Procedure = "SaveData" "SaveScalars"
+  Filename = "resumo_temperaturas_kpi.dat"
+  Variable 1 = Temperature
+  Operator 1 = min
+  Operator 2 = max
+  Operator 3 = mean
+End
+
+Equation 1
+  Name = "Conducao_Termica_3D"
+  Active Solvers(2) = 1 2
+End
+
+! ============================================================================
+! PROPRIEDADES TERMOFÍSICAS DOS MATERIAIS (SI: W/m.K, kg/m^3, J/kg.K)
+! ============================================================================
+Material 1
+  Name = "Nitreto_de_Aluminio_AlN"
+  Heat Conductivity = 170.0
+  Density = 3260.0
+  Heat Capacity = 740.0
+End
+
+Material 2
+  Name = "Carbeto_de_Silicio_4H_SiC"
+  Heat Conductivity = 370.0
+  Density = 3210.0
+  Heat Capacity = 690.0
+End
+
+Material 3
+  Name = "Nitreto_de_Boro_Hexagonal_hBN_Isolante"
+  Heat Conductivity = 30.0     ! Condutividade transversal c-axis do h-BN
+  Density = 2100.0
+  Heat Capacity = 800.0
+End
+
+! ============================================================================
+! FONTES DE CALOR VOLUMÉTRICAS (DISSIPAÇÃO POR EFEITO JOULE + CHAVEAMENTO)
+! Volume de cada prisma triangular ~ 1.54e-9 m^3
+! Potência dissipada total = 1.35 W (0.675 W por núcleo) -> ~4.38e8 W/m^3
+! ============================================================================
+Body Force 1
+  Name = "Dissipacao_Nucleo_LowSide"
+  Heat Source = 1.36e5   ! W/kg (equivalente a 0.675 W totais no volume SiC)
+End
+
+Body Force 2
+  Name = "Dissipacao_Nucleo_HighSide"
+  Heat Source = 1.36e5   ! W/kg (equivalente a 0.675 W totais no volume SiC)
+End
+
+Initial Condition 1
+  Name = "Temperatura_Ambiente_Inicial"
+  Temperature = 313.15   ! 40 °C (313.15 K)
+End
+
+! ============================================================================
+! CONDIÇÕES DE CONTORNO TÉRMICAS (RESFRIAMENTO)
+! ============================================================================
+Boundary Condition 1
+  Target Boundaries(1) = 1
+  Name = "Base_Substrato_Dissipador_Ativo"
+  Heat Transfer Coefficient = 1200.0   ! W/(m^2.K) - Dissipador aletado com ventilação forçada
+  External Temperature = 313.15        ! 40 °C (313.15 K)
+End
+
+Boundary Condition 2
+  Target Boundaries(1) = 2
+  Name = "Conveccao_Natural_Topo_Laterais"
+  Heat Transfer Coefficient = 25.0     ! W/(m^2.K) - Convecção natural interna no encapsulamento
+  External Temperature = 313.15        ! 40 °C (313.15 K)
+End

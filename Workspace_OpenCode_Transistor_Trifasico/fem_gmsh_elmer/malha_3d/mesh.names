@@ -1,0 +1,8 @@
+! ----- names for bodies -----
+$ Substrato_AlN = 1
+$ Nucleo_LowSide_SiC = 2
+$ Isolante_InterNucleo = 3
+$ Nucleo_HighSide_SiC = 4
+! ----- names for boundaries -----
+$ Base_Dissipador_AlN = 1
+$ Superficies_Conveccao = 2

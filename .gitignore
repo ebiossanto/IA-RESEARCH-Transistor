@@ -1,0 +1,12 @@
+# Pacotes e caches
+__pycache__/
+*.pyc
+.julia/
+
+# Backups / distribuição original (versionar a árvore, não os ZIPs)
+*.zip
+
+# Editores
+.vscode/
+.idea/
+*.swp

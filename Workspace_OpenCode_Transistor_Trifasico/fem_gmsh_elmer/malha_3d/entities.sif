@@ -1,0 +1,26 @@
+!------ Skeleton for body section -----
+Body 1
+  Name = Substrato_AlN
+End
+
+Body 2
+  Name = Nucleo_LowSide_SiC
+End
+
+Body 3
+  Name = Isolante_InterNucleo
+End
+
+Body 4
+  Name = Nucleo_HighSide_SiC
+End
+
+!------ Skeleton for boundary section -----
+Boundary Condition 1
+  Name = Base_Dissipador_AlN
+End
+
+Boundary Condition 2
+  Name = Superficies_Conveccao
+End
+

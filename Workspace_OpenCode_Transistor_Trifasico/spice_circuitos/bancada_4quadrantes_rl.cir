@@ -1,0 +1,62 @@
+* ============================================================================
+* T-05: Bancada de Teste Ngspice — Operação Bidirecional em 4 Quadrantes
+* Valida transição suave Inversor (DC->AC) -> Frenagem Regenerativa (AC->DC)
+* ============================================================================
+.TITLE Bancada 4 Quadrantes - Transistor Trifasico Triangular Duplo
+
+* Subcircuito da Ponte Triangular Dupla
+* Nota: ngspice nao possui as funcoes atan2/hypot em fontes B. Usa-se as
+* identidades cos(atan2(y,x)) = x/r e sin(atan2(y,x)) = y/r, com r = sqrt(x^2+y^2),
+* e a formula da soma de angulos para os defasamentos de 120/240 graus.
+.SUBCKT TRANSISTOR_TRIFASICO_DUPLO VDC_P VDC_N PA PB PC GX GY PARAMS: G0=1.0 GM=0.19
+B_R     N_R  0 V=sqrt(V(GX)*V(GX) + V(GY)*V(GY))
+B_AG    N_AG 0 V=min(5.0, V(N_R))
+B_CT    N_CT 0 V=V(GX)/V(N_R)
+B_ST    N_ST 0 V=V(GY)/V(N_R)
+* cos(th) = CT ; cos(th-120) = -0.5*CT + 0.8660254*ST ; cos(th-240) = -0.5*CT - 0.8660254*ST
+B_IHA VDC_P PA I=max(0, {G0} + {GM}*V(N_AG)*V(N_CT)) * V(VDC_P, PA)
+B_ILA PA VDC_N I=max(0, {G0} - {GM}*V(N_AG)*V(N_CT)) * V(PA, VDC_N)
+B_IHB VDC_P PB I=max(0, {G0} + {GM}*V(N_AG)*(-0.5*V(N_CT) + 0.8660254*V(N_ST))) * V(VDC_P, PB)
+B_ILB PB VDC_N I=max(0, {G0} - {GM}*V(N_AG)*(-0.5*V(N_CT) + 0.8660254*V(N_ST))) * V(PB, VDC_N)
+B_IHC VDC_P PC I=max(0, {G0} + {GM}*V(N_AG)*(-0.5*V(N_CT) - 0.8660254*V(N_ST))) * V(VDC_P, PC)
+B_ILC PC VDC_N I=max(0, {G0} - {GM}*V(N_AG)*(-0.5*V(N_CT) - 0.8660254*V(N_ST))) * V(PC, VDC_N)
+.ENDS
+
+* Barramento DC com capacitor de armazenamento (para observar recarga regenerativa)
+VDC_FONTE VDC_IN 0 DC 48
+D_BLOQ VDC_IN VDC_P DMOD
+.MODEL DMOD D(IS=1e-12 RS=0.01)
+C_BUS VDC_P 0 2200u IC=48
+V_NEG VDC_N 0 DC 0
+
+* Instância do Transistor Trifásico Duplo
+X_DUT VDC_P VDC_N PA PB PC GX GY TRANSISTOR_TRIFASICO_DUPLO G0=1.0 GM=0.19
+
+* Sinais de Controle do Gate Girante (60 Hz) com inversão de fase em t = 50ms
+* Antes de 50ms: adiantado (+30 deg); Após 50ms: atrasado (-45 deg, regenerativo)
+B_DELTA N_DEL 0 V=(time < 0.05) ? 0.5236 : -0.7854
+B_GX GX 0 V=5.0 * cos(2*3.14159265*60*time + V(N_DEL))
+B_GY GY 0 V=5.0 * sin(2*3.14159265*60*time + V(N_DEL))
+
+* Carga Trifásica Ativa / Geradora (simula FEM de um motor em rotação)
+RA PA NA 5
+LA NA EA 10m
+VEA EA N_NEUTRO SIN(0 18 60 0 0 0)
+
+RB PB NB 5
+LB NB EB 10m
+VEB EB N_NEUTRO SIN(0 18 60 0 0 -120)
+
+RC PC NC 5
+LC NC EC 10m
+VEC EC N_NEUTRO SIN(0 18 60 0 0 -240)
+
+.TRAN 50u 100m UIC
+.CONTROL
+run
+meas tran Vbus_inicial FIND V(VDC_P) AT=45m
+meas tran Vbus_regen   FIND V(VDC_P) AT=95m
+print Vbus_inicial Vbus_regen
+quit
+.ENDC
+.END

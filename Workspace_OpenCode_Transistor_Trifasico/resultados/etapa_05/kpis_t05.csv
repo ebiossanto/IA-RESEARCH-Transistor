@@ -1,0 +1,4 @@
+etapa,metrica,valor,unidade,criterio,status
+T-05,vbus_inicial,46.76656,V,-,INFO
+T-05,vbus_regen,46.78854,V,-,INFO
+T-05,delta_V_regen,0.02198,V,> 0 (regenerativo),PASS
