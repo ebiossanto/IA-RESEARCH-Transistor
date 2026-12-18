@@ -1,0 +1,67 @@
+! ============================================================================
+! T-03: Caso de Simulação Eletrostática (Elmer FEM)
+! Objetivo: Calcular concentração de campo elétrico E_max nos vértices arredondados
+! ============================================================================
+Header
+  CHECK KEYWORDS Warn
+  Mesh DB "." "malha_repro"
+  Include Path ""
+  Results Directory "../resultados/etapa_03_repro"
+End
+
+Simulation
+  Max Output Level = 5
+  Coordinate System = Cartesian 2D
+  Coordinate Scaling = 1.0e-6   ! Malha em micrômetros → converte para metros
+  Simulation Type = Steady State
+  Steady State Max Iterations = 1
+  Output File = "eletrostatica_vertices.result"
+  Post File = "eletrostatica_vertices.vtu"
+End
+
+Constants
+  Permittivity of Vacuum = 8.8542e-12
+End
+
+Body 1
+  Target Bodies(1) = 1
+  Name = "Oxido_Gate_HfO2"
+  Equation = 1
+  Material = 1
+End
+
+Solver 1
+  Equation = Electrostatics
+  Procedure = "StatElecSolve" "StatElecSolver"
+  Variable = Potential
+  Calculate Electric Field = True
+  Calculate Electric Energy = True
+  Linear System Solver = Iterative
+  Linear System Iterative Method = BiCGStab
+  Linear System Max Iterations = 1000
+  Linear System Convergence Tolerance = 1.0e-10
+  Linear System Preconditioning = ILU0
+End
+
+Equation 1
+  Name = "Equacao_Laplace_Eletrostatica"
+  Active Solvers(1) = 1
+End
+
+Material 1
+  Name = "HfO2_HighK"
+  Relative Permittivity = 25.0
+End
+
+Boundary Condition 1
+  Target Boundaries(1) = 1
+  Name = "Gate_Triangular_15V"
+  Potential = 15.0
+End
+
+Boundary Condition 2
+  Target Boundaries(1) = 2
+  Name = "Canais_Semicondutores_0V"
+  Potential = 0.0
+End
+

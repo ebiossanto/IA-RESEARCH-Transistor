@@ -10,7 +10,7 @@ import struct
 import sys
 from pathlib import Path
 
-BASE = Path(r"D:\Transistor\Workspace_OpenCode_Transistor_Trifasico\resultados")
+BASE = Path(__file__).resolve().parent.parent / "resultados"
 VTU4 = BASE / "etapa_04" / "termica_ponte_dupla_t0001.vtu"
 VTU3 = BASE / "etapa_03" / "eletrostatica_vertices_t0001.vtu"
 

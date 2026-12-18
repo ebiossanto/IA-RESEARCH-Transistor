@@ -1,0 +1,6 @@
+etapa,metrica,valor,unidade,criterio,status
+T-02,reducao_psw,76.47,%,>= 75 (roteiro) / >= 70 (AGENTS),PASS
+T-02,thd_fase_A,0.6517,%,< 2.0,PASS
+T-02,tau_s_otimo,0.458250,-,-,INFO
+T-02,p_sw_otimo,7.318056e-03,W,-,INFO
+T-02,jerk_norm,0.1735,-,-,INFO

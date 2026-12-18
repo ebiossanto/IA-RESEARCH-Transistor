@@ -1,0 +1,14 @@
+!------ Skeleton for body section -----
+Body 1
+  Name = Dominio_Dieletrico
+End
+
+!------ Skeleton for boundary section -----
+Boundary Condition 1
+  Name = Eletrodo_Gate_Triangular
+End
+
+Boundary Condition 2
+  Name = Canais_Estator_Externo
+End
+

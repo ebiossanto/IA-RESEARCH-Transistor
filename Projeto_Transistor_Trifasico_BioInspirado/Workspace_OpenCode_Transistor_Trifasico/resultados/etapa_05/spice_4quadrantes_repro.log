@@ -1,0 +1,18 @@
+
+Note: No compatibility mode selected!
+
+
+Circuit: Bancada 4 Quadrantes - Transistor Trifasico Triangular Duplo
+
+Doing analysis at TEMP = 27.000000 and TNOM = 27.000000
+
+Using SPARSE 1.3 as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 2011
+vbus_inicial        =  4.67666e+01
+vbus_regen          =  4.67885e+01
+vbus_inicial = 4.676656e+01
+vbus_regen = 4.678854e+01
+ngspice-47 done
