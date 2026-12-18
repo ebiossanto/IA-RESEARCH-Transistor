@@ -11,3 +11,6 @@ __pycache__/
 .idea/
 *.swp
 .pytest_cache/
+
+# Artefatos de malha/solver reproduziveis (regenerar: varredura_rv_ke.py)
+**/fem_gmsh_elmer/varredura_rv/

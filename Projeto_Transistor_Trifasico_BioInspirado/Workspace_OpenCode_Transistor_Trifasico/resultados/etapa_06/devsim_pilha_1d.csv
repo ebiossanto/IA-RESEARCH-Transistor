@@ -1,0 +1,3 @@
+E_ox_ana_Vcm,E_ox_num_Vcm,W_ana_cm,W_efet_int_cm,W_num_cm,caso,erro_E_ox_pct,erro_W_pct,erro_psi_s_pct,psi_s_ana_V,psi_s_num_V
+9.474899e+02,9.474875e+02,,,,A1,0.0003,,,,
+6.754945e+04,6.650699e+04,9.333378e-06,9.185525e-06,9.368772e-06,A2,1.5433,0.3792,0.7599,-0.662253,-0.667285
