@@ -1,0 +1,7 @@
+kpi,valor,criterio,status
+conservacao_carga_max,7.436e-16,< 1e-9,PASS
+sinal_Ik_positivo_drenos,True,True,PASS
+Gm_max_Scm,1.139510e-01,> 0 (controle ativo),PASS
+soma_abs_Gm_col_Vx,2.184725e-01,INFO,INFO
+soma_abs_Gm_col_Vy,2.142400e-01,INFO,INFO
+ponto_operacao_Gm,"Vx=0.25,Vy=0.25",INFO,INFO
