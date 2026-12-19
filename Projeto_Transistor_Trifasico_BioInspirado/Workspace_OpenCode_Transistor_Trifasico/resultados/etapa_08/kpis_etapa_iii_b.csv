@@ -1,0 +1,10 @@
+kpi,valor,criterio,status
+conservacao_carga_max,7.269e-16,< 1e-9,PASS
+portao_dc_isolado,0 (sem equacoes de portadores no oxido),True,PASS
+sinal_Ik_positivo_drenos,True,True,PASS
+fracoes_somam_1,True,True,PASS
+Gm_max_Scm,2.194527e-02,> 0 (portao ativo),PASS
+curvatura_max_pct_nao_linear,16.501,> 5 (ruido < 4%),PASS
+softmax_beta_1_V,1.000,INFO,INFO
+softmax_desvio_medio_pct,19.111,< 13.4 (Etapa III),INFO
+softmax_desvio_max_pct,31.101,< 22.6 (Etapa III),FAIL

@@ -1,6 +1,6 @@
 # NEXT_STEPS.md — Estado real e próximos passos (TVT-3C/N)
 
-**Atualizado:** 18/12/2026 · **Auditor:** agente OpenCode (ciclo de auditoria + testes + Etapa III)
+**Atualizado:** 19/12/2026 · **Auditor:** agente OpenCode (ciclo de auditoria + testes + Etapa III + III-b)
 **Regra:** este arquivo descreve o que foi VERIFICADO e o que falta. Nenhum número
 aqui é suposição; tudo foi reproduzido ou marcado como não-executado.
 
@@ -121,6 +121,82 @@ simetria Vx↔Vy, linearidade. Impacto nas conclusões: nenhum (o desvio
 softmax de 13% é 3× maior que o ruído). Tolerância de reprodutibilidade do
 teste: 5%. Candidato a correção: derivadas de contato nas BCs de portadores.
 
+## 1d. Etapa III-b do plano — portas isoladas (19/12/2026) — executada
+
+Pilhas HfO₂ 50 nm (ε=25ε₀) entre metal e Si nos eletrodos de controle (Vx, Vy),
+interface Si/óxido contínua (`add_gmsh_interface` + `interface_equation continuous`),
+fonte em 0,5 V sempre ligada, drenos em 0 V.
+`scripts_python/etapa_iiib_portas_isoladas.py` + `fem_gmsh_elmer/etapa_iiib_nucleo.geo`
+→ `resultados/etapa_08/{curvas_ik,gm_matriz,kpis_etapa_iii_b,comparacao_softmax}.csv`
+
+### BUG DE UNIDADES ENCONTRADO E CORRIGIDO (19/12/2026)
+
+A geometria `.geo` era autoral em **µm** (R_tri=2.0, t_ox=0.05, lc=0.04), mas as
+constantes físicas do DEVSIM são em **cm** (ε₀=8,85e−14 F/cm). O DEVSIM tratava o
+núcleo como **2 cm** em vez de 2 µm → C_ox 10⁴× pequeno, λ_D=1,3e−5 cm não resolvido
+pela malha (lc=0,04) → superfície do Si prendida (Δφ_s = 2,7e−7 V), gate sem efeito.
+**Correção:** escalonamento ×10⁻⁴ no `.geo` (R_tri=2e−4, t_ox=5e−6, lc_fine=4e−6,
+lc_coarse=2e−5 cm), malha regenerada. Verificação pós-correção:
+
+| Métrica | Antes (bug µm/cm) | Depois (corrigido) |
+|---|---|---|
+| Δφ_s (nó interface) | +2,7e−7 V | **+0,3715 V** |
+| Δn_s (nó interface) | +9,9e9 cm⁻³ | **+2,17e16 cm⁻³** (1,4e11 → 2,2e16) |
+| Queda no óxido | Δ≈0 | **0 → 0,5 V** (gradiente real) |
+| φ_s (Vg=0 → 0,5) | 0,3474 (fixa) | **0,0747 → 0,4462 V** |
+
+Diagnóstico prévio da interface (ordem de equações, permutação, restrição Type1)
+estava correto — o problema era exclusivamente dimensional.
+
+### Grade I_k(Vx,Vy) em A/cm (pós-correção)
+
+| Vx | Vy | I₀ | I₁ | I₂ | frações (I₀,I₁,I₂) |
+|---|---|---|---|---|---|
+| 0 | 0 | 5,07e−2 | 5,10e−2 | 2,32e−3 | 0,487 / 0,490 / **0,022** |
+| 0,5 | 0 | 4,97e−2 | 6,11e−2 | 1,08e−2 | 0,409 / 0,503 / 0,089 |
+| 0,5 | 0,5 | 5,88e−2 | 5,95e−2 | 1,66e−2 | 0,436 / 0,441 / 0,123 |
+| 0 | 0,5 | 6,04e−2 | 5,01e−2 | 1,06e−2 | 0,499 / 0,413 / 0,088 |
+
+### KPIs
+
+| KPI | Valor | Critério | Status |
+|---|---|---|---|
+| Conservação de carga | 7,27e−16 | < 1e−9 | PASS |
+| Portão DC isolado | 0 (sem equações de portadores no óxido) | True | PASS |
+| Sinal I_k > 0 | True | True | PASS |
+| Frações somam 1 | 1,000 | < 1e−9 | PASS |
+| G_m máximo | 2,19e−2 S/cm | > 0 (portão ativo) | PASS |
+| **Curvatura (não-linearidade)** | **16,50 %** | > 5 % | **PASS** |
+| Softmax β | 1,0 V⁻¹ | INFO | INFO |
+| Softmax desvio médio | 19,11 % | < 13,4 % (Etapa III) | INFO |
+| **Softmax desvio máximo** | **31,10 %** | < 22,6 % (Etapa III) | **FAIL** |
+
+### RESULTADO CIENTÍFICO — dois achados
+
+1. **✓ Não-linearidade ALCANÇADA (curvatura 16,50% vs 0,00% da Etapa III):**
+   a barreira MOS modula de verdade a superfície do Si (forte inversão:
+   n_s ×1,6e5, φ_s varia 0,37 V para ΔVg=0,5 V). O KPI primário da III-b passa.
+
+2. **✗ Hipótese softmax REFUTADA (desvio 31,1% > 22,6% da Etapa III):**
+   duas causas estruturais, nenhuma é bug:
+   - **Baseline assimétrico:** com fonte sempre em 0,5 V, I(0,0) ≠ 0 e as
+     frações são [0,487, 0,490, 0,022] (d2 oposto à fonte). O softmax em
+     v=(0,0) dá [⅓,⅓,⅓] para QUALQUER β — erro mínimo estrutural ~31%.
+     A Etapa III não tinha esse problema: I(0,0)=0 e o ponto era excluído.
+   - **Física da inversão não é exponencial:** em forte inversão I_k cresce
+     ~linearmente/quadraticamente com Vg (não exp(βVg)); o softmax exige
+     forma exponencial. Em (0,5;0,5) — onde o device está simétrico e mais
+     linear — o desvio cai para 8,3%, compatível com a Etapa III.
+
+**Interpretação:** a especificação softmax I_k = I_T·exp(βv_k)/Σexp(βv_j)
+pressupõe (a) baseline simétrico em v=0 e (b) resposta exponencial. O
+dispositivo MOS real viola ambas. A especificação **não descreve** o
+dispositivo com portas isoladas neste ponto de operação — resultado negativo
+válido, registrado.
+
+**Teste:** `tests/test_etapa_iiib.py` — 8/9 PASS; `test_softmax_nao_piorou`
+FAILa por design (registra a refutação da hipótese).
+
 ## 2. Inconsistências encontradas (corrigidas / pendentes)
 
 1. **CORRIGIDO** — `scripts_python/extrair_kpis_vtu.py` tinha `BASE` hardcoded no
@@ -159,11 +235,11 @@ teste: 5%. Candidato a correção: derivadas de contato nas BCs de portadores.
    e decidir se o geometria passa a r_v ≥ 45 µm (limiar K_e) ou se a face plana
    é reposicionada.
 2. ~~**Etapa III — transporte com DEVSIM**~~ **EXECUTADA (18/12/2026)** — ver §1c.
-   **Etapa III-b (prioritária):** adicionar **portas isoladas** (pilhas óxido/Si
-   da Etapa II-A) aos eletrodos de controle para reproduzir a barreira
-   eletrostática que produz resposta NÃO-linear — teste direto da especificação
-   softmax (hoje desvio 13%). Alternativa: manter eletrodos ôhmicos e investigar
-   a linearidade como propriedade (rede resistiva) na Etapa IV (otimização).
+   ~~**Etapa III-b (prioritária):** adicionar **portas isoladas**~~
+   **EXECUTADA (19/12/2026)** — ver §1d. Não-linearidade alcançada (16,5%);
+   hipótese softmax refutada (31,1% > 22,6%). Próximos: investigar forma
+   funcional alternativa (sub-vmos) ou manter ôhmico e tratar linearidade
+   como propriedade na Etapa IV (otimização).
 3. **Referência CMOS (Etapa V):** montar célula equivalente em ngspice com
    modelos BSIM de um nó CMOS real antes de qualquer comparação de área.
 4. **Testes de integração Julia/Elmer/ngspice** (re-execução completa) podem
