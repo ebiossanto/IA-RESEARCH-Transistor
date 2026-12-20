@@ -1,0 +1,7 @@
+kpi,valor,criterio,status
+configs_com_campo,13/13,=13,PASS
+pontos_por_config,117/117,=117,PASS
+E_ox_max_MVcm,0.1387,"<= 3,5 (HfO2)",PASS
+pontos_ox_FAIL,0,= 0,PASS
+E_si_max_MVcm,1.2710,"INFO (contato/canto: singularidade de malha, sem KPI no AGENTS)",INFO
+E_si_vertice_MVcm,1.2710,"<= 0.21 (0,70*Ecrit Si) -> INFO acima da ref",INFO
