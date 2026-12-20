@@ -1,0 +1,11 @@
+kpi,valor,criterio,status
+configs_executadas,13/13,=13,PASS
+configs_convergentes_sinal_ok,True,True,PASS
+conservacao_carga_max,5.133e-15,< 1e-9,PASS
+configs_controle_adequado,11,>= 1 (criterio do plano),PASS
+faixa_dopagem_cm3,1e14..1e17,plano 1e14..1e17,PASS
+faixa_oxido_nm,5..50,plano 5..50 nm,PASS
+faixa_comprimento_um,0.2..2,plano 0.2..2 um,PASS
+faixa_temperatura_K,250..400,plano 250..400 K,PASS
+espessura_semicondutora_nm,nao variavel (2D: I em A/cm),plano 20..100 nm -> escala analitica,INFO
+robustez_pct,100,= 100,PASS

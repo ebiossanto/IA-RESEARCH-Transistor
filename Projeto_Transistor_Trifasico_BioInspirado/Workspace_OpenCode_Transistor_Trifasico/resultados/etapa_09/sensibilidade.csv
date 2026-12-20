@@ -1,0 +1,5 @@
+parametro,n_configs,p_min,p_max,gm_max_pmin,gm_max_pmax,gm_var_pct,I_T_var_pct,dfrac_pmin,dfrac_pmax,elast_gm,efeito_maior_que_ruido_4pct
+ND_cm3,4,1e+14,1e+17,5.327163e-03,1.652302e-01,3001.65,142141.57,0.2089,0.0064,0.497,True
+t_ox_nm,4,5,50,2.413284e-02,2.110696e-02,-12.54,1.90,0.1213,0.1000,,True
+L_um,4,0.2,2,3.643299e-02,2.110696e-02,-42.07,14.39,0.1678,0.1000,-0.237,True
+T_K,4,250,400,2.518890e-02,1.772298e-02,-29.64,-6.80,0.1036,0.0869,,True

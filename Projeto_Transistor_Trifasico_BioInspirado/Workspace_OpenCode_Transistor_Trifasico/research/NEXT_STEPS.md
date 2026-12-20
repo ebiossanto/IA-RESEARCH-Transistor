@@ -197,6 +197,69 @@ válido, registrado.
 **Teste:** `tests/test_etapa_iiib.py` — 8/9 PASS; `test_softmax_nao_piorou`
 FAILa por design (registra a refutação da hipótese).
 
+## 1e. Etapa IV do plano — otimização geométrica e paramétrica (19/12/2026) — executada
+
+Varredura de sensibilidade do dispositivo de portas isoladas (III-b) sobre as
+faixas da pág. 9 do plano: **dopagem 1e14..1e17 cm⁻³ · óxido 5..50 nm ·
+comprimento de canal 0,2..2 µm · temperatura 250..400 K**.
+13 configurações (base + 3 por parâmetro), cada uma com malha própria
+(regra λ_D documentada no docstring; a base reusa `malha_etapa_iiib.msh`).
+`scripts_python/etapa_iv_otimizacao.py` + `fem_gmsh_elmer/etapa_iv_nucleo.geo`
+(template com tokens @...@) → `resultados/etapa_09/`
+`{varredura_parametros,sensibilidade,kpis_etapa_iv}.csv` + log.
+
+**Espessura semicondutora (20..100 nm) NÃO foi variada:** simulação 2D →
+I_k em A/cm de espessura, o efeito é escala linear analítica (KPI INFO).
+
+### Resultado por configuração (recorte: dfrac = modulação da fração de corrente)
+
+| config | ND (cm⁻³) | t_ox (nm) | L (µm) | T (K) | I_T op (A/cm) | G_m max (S/cm) | curvatura | dfrac | adequado |
+|---|---|---|---|---|---|---|---|---|---|
+| nd1e14 | 1e14 | 50 | 2 | 300 | 1,09e−2 | 5,33e−3 | 35,9 % | **0,209** | ✓ |
+| base | 1e15 | 50 | 2 | 300 | 1,17e−1 | 2,11e−2 | 16,0 % | 0,100 | ✓ |
+| nd1e16 | 1e16 | 50 | 2 | 300 | 1,46e0 | 5,74e−2 | 3,8 % | 0,025 | ✗ |
+| nd1e17 | 1e17 | 50 | 2 | 300 | 1,55e1 | 1,65e−1 | 0,5 % | 0,006 | ✗ |
+| tox5 | 1e15 | 5 | 2 | 300 | 1,15e−1 | 2,41e−2 | 26,5 % | **0,121** | ✓ |
+| tox10 / tox25 | 1e15 | 10 / 25 | 2 | 300 | 1,15e−1 | 2,37e−2 / 2,25e−2 | 24,7 / 20,1 % | 0,118 / 0,110 | ✓ |
+| L02 / L05 / L10 | 1e15 | 50 | 0,2 / 0,5 / 1 | 300 | ~1,0e−1 | 3,64e−2 / 3,91e−2 / 3,59e−2 | 28,1 / 32,9 / 35,8 % | 0,168 / 0,171 / 0,148 | ✓ |
+| T250 / T350 / T400 | 1e15 | 50 | 2 | 250..400 | 1,21e−1..1,13e−1 | 2,52e−2..1,77e−2 | 12,1..18,0 % | 0,104..0,087 | ✓ |
+
+### Mapa de sensibilidade (extremos, ruído de referência ~4 %)
+
+| parâmetro | ΔG_m (p_min→p_max) | ΔI_T | elast. G_m | efeito > ruído |
+|---|---|---|---|---|
+| N_D (1e14→1e17) | **+3002 %** | +142142 % | 0,497 | ✓ |
+| t_ox (50→5 nm) | +12,5 % (fino ↑) | 1,9 % | — | ✓ |
+| L (2→0,2 µm) | +72,6 % (curto ↑) | 14,4 % | −0,237 | ✓ |
+| T (400→250 K) | +42,1% (frio ↑) | 6,8 % | — | ✓ |
+
+### KPIs (`kpis_etapa_iv.csv`) — **PASS**
+
+| KPI | Valor | Critério | Status |
+|---|---|---|---|
+| Configs executadas | 13/13 | =13 | PASS |
+| Convergentes + sinal OK | True | True | PASS |
+| Conservação de carga máx | 5,13e−15 | < 1e−9 | PASS |
+| **Configs com controle adequado** | **11** (critério do plano: ≥1) | ≥1 | **PASS** |
+| Faixas ND / t_ox / L / T | 1e14..1e17 / 5..50 / 0,2..2 / 250..400 | = plano | PASS |
+| Robustez (convergência) | 100 % | =100 | PASS |
+| Espessura semicondutora | não variável (2D: A/cm) | escala analítica | INFO |
+
+### Achados
+
+1. **Critério do plano SATISFEITO:** 11 de 13 configurações com controle de
+   corrente adequado (dfrac ≥ 5 p.p.), todas convergentes, conservação ≤5e−15.
+2. **Dopagem alta destrói o controle:** N_D ≥ 1e16 → dfrac < 0,05 (λ_D menor
+   que a malha permite resolver; barreira de porta torna-se desprezível frente
+   ao bulk). Melhor região operacional: **N_D ≤ 1e15 + t_ox fino + L curto**.
+3. **Sensibilidade dominante = dopagem (3 ordens de grandeza em G_m);**
+   os outros três parâmetros têm efeito de 12–73 % — todos acima do ruído.
+4. Bug de toolchain: comentário do template com `@...@` literal falsava o
+   guard de tokens; corrigido com regex `@\w*@` + normalização do CSV
+   (última linha por config) antes do resumo.
+
+**Teste:** `tests/test_etapa_iv.py` — 7/7 PASS. Suíte completa: **48 PASS, 1 xfail**.
+
 ## 2. Inconsistências encontradas (corrigidas / pendentes)
 
 1. **CORRIGIDO** — `scripts_python/extrair_kpis_vtu.py` tinha `BASE` hardcoded no
@@ -240,9 +303,17 @@ FAILa por design (registra a refutação da hipótese).
    hipótese softmax refutada (31,1% > 22,6%). Próximos: investigar forma
    funcional alternativa (sub-vmos) ou manter ôhmico e tratar linearidade
    como propriedade na Etapa IV (otimização).
-3. **Referência CMOS (Etapa V):** montar célula equivalente em ngspice com
+3. ~~**Etapa IV — otimização geométrica e paramétrica**~~ **EXECUTADA (19/12/2026)**
+   — ver §1e. 13 configurações, KPI PASS, 11 com controle adequado (critério
+   do plano ≥1). Região operacional identificada: N_D ≤ 1e15, t_ox fino,
+   L curto. Pendências: (a) varredura 2D/3D de E_max nos vértices para o KPI
+   de rigidez dielétrica (≤3,5 MV/cm) — a varredura atual é de corrente,
+   não de campo; (b) espessura do semicondutor (20..100 nm) como escala
+   analítica pós-processamento; (c) refinar malha em N_D ≥ 1e16 (λ_D=13 nm
+   < piso atual de 10 nm) se essa região for aprofundada.
+4. **Referência CMOS (Etapa V):** montar célula equivalente em ngspice com
    modelos BSIM de um nó CMOS real antes de qualquer comparação de área.
-4. **Testes de integração Julia/Elmer/ngspice** (re-execução completa) podem
+5. **Testes de integração Julia/Elmer/ngspice** (re-execução completa) podem
    virar CI local; hoje a regressão cobre pós-processo e KPIs, não a re-execução
    das EDOs (que leva minutos).
 
