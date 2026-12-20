@@ -117,3 +117,21 @@ imposta. Este projeto **não pressupõe originalidade** sem pesquisa de anterior
 * `Projeto_Transistor_Trifasico_BioInspirado/documentacao/Dossie_Tecnico_Transistor_Trifasico.pdf`
 * `Projeto_Transistor_Trifasico_BioInspirado/Workspace_OpenCode_Transistor_Trifasico/research/NEXT_STEPS.md`
   — estado real auditado e próximos passos.
+
+## Como citar
+
+Se este trabalho contribuir para a sua pesquisa, cite-o usando o arquivo
+[`CITATION.cff`](CITATION.cff) (o GitHub exibe o botão **"Cite this repository"**
+em *About*) ou a entrada BibTeX abaixo:
+
+```bibtex
+@software{santos2026tvt3c,
+  author  = {dos Santos, Euz{\'e}bio Soares},
+  title   = {Transistor Trif{\'a}sico de N{\'u}cleo Triangular Duplo
+             Bio-Inspirado (TVT-3C): simula{\c c}{\~o}es DEVSIM/Gmsh
+             e valida{\c c}{\~a}o de KPIs},
+  version = {0.4.0},
+  year    = {2026},
+  url     = {https://github.com/ebiossanto/IA-RESEARCH-Transistor}
+}
+```

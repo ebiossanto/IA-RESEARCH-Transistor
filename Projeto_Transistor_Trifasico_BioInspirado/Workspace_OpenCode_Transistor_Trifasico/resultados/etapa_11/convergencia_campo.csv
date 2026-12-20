@@ -1,0 +1,3 @@
+nome,fator,lc_fine_cm,lc_coarse_cm,lc_ox_cm,malha,n_elementos,status,E_si_max_MVcm,E_si_x_cm,E_si_y_cm,E_ox_max_MVcm,I_T_op_Acm
+L02_f1,1.0,4.000e-07,2.000e-06,4.000e-07,malha_etapa_iv_L02.msh,7146,OK,1.271036e+00,1.295409e-05,3.937992e-06,7.727241e-02,1.027981e-01
+L02_f05,0.5,2.000e-07,1.000e-06,2.000e-07,malha_etapa_ivc_L02_f05.msh,28101,OK,2.527384e+00,-3.288584e-06,1.338473e-05,1.241786e-01,1.162982e-01

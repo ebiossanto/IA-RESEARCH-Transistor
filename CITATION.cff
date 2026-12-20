@@ -1,0 +1,42 @@
+cff-version: 1.2.0
+title: "Transistor Trifásico de Núcleo Triangular Duplo Bio-Inspirado (TVT-3C): simulações DEVSIM/Gmsh e validação de KPIs"
+message: "Se você usar este trabalho, por favor cite-o conforme indicado abaixo."
+type: software
+authors:
+  - given-names: "Euzébio Soares"
+    family-names: "dos Santos"
+    email: ""
+    affiliation: ""
+    orcid: ""
+repository-code: "https://github.com/ebiossanto/IA-RESEARCH-Transistor"
+url: "https://github.com/ebiossanto/IA-RESEARCH-Transistor"
+version: "0.4.0"
+date-released: "2026-12-19"
+license: MIT
+keywords:
+  - transistor trifásico
+  - núcleo triangular
+  - triângulo de Reuleaux
+  - engrenagem Wankel
+  - F1-ATPase
+  - computação bioinspirada
+  - DEVSIM
+  - TCAD
+  - transporte de cargas
+  - eletrostática
+  - microeletrônica
+  - Gmsh
+  - Elmer FEM
+  - ngspice
+abstract: >-
+  TVT-3C (Transistor Vetorial Trifásico de 3 Canais): arquitetura de
+  semicondutor multicanal com região compartilhada controlada por duas
+  variáveis elétricas independentes (Vx, Vy), produzindo três correntes
+  I0, I1, I2 com conservação de carga. Repositório de pesquisa com o
+  roteiro T-01..T-05 (validação multifísica do núcleo de Reuleaux em
+  Julia/Gmsh/Elmer/ngspice, KPIs reproduzidos bit-a-bit) e o plano de
+  pesquisa TVT-3C/N (12 meses, 6 etapas): eletrostática, transporte de
+  cargas 2D com Poisson + deriva-difusão via DEVSIM, portas isoladas
+  HfO2/Si, otimização geométrica e paramétrica, KPI de rigidez
+  dielétrica e comparação com referência CMOS. Inclui suíte pytest,
+  scripts de reprodução e resultados versionados por etapa.
