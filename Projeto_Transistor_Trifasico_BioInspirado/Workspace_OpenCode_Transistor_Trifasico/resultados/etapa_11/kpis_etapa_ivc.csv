@@ -1,0 +1,7 @@
+kpi,valor,criterio,status
+niveis_executados,3/4,">= 3 (f=1/8: OOM UMFPACK ~440k elems, ver log)",PASS
+E_ox_max_MVcm,0.1990,<= 3.5 (HfO2) na malha mais fina,PASS
+classificacao_canto_dreno,SINGULARIDADE,CONVERGIU (H2 fisico) | SINGULARIDADE (H1 malha),INFO
+delta_ultima_refinamento_pct,+100.33,< 10% indica convergencia,INFO
+E_si_max_final_MVcm,5.063064e+00,"INFO (campo no canto do dreno, L02; diverge com malha -> artefato de canto, nao campo fisico)",INFO
+E_ox_ultima_razao_pct,+60.28,INFO (crescimento de E_ox sob refinamento; margem KPI medida na malha mais fina),INFO

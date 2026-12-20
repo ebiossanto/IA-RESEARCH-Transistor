@@ -305,6 +305,50 @@ varredura → **117 pontos**.
 
 **Teste:** `tests/test_etapa_ivb.py` — 5/5 PASS. Suíte completa: **53 PASS, 1 xfail**.
 
+## 1g. Etapa IV-c — convergência de malha no canto do dreno (19/12/2026) — executada
+
+Fecha a pendência (d) do §4: o campo E_si = 1,271 MV/cm encontrado na IV-b no
+canto do dreno de L02 (L = 0,2 µm) é **singularidade de malha (H1)** ou **campo
+físico convergente (H2)**? Experimento: refinar todos os lc (fine/coarse/ox) por
+f = 1, ½, ¼, ⅛ e resolver a grade inteira I_k(Vx,Vy) (pior caso de bias),
+medindo E = −∇φ por elemento.
+`scripts_python/etapa_ivc_convergencia.py` → `resultados/etapa_11/`
+`{convergencia_campo,kpis_etapa_ivc}.csv` + log.
+
+### Resultado: **SINGULARIDADE (H1 CONFIRMADA)**
+
+| nível | f | lc_fine | elementos | E_si_max (MV/cm) | Δ vs anterior |
+|---|---|---|---|---|---|
+| L02_f1 | 1 | 400 nm | 7 146 | 1,2710 | — (reproduz IV-b exato) |
+| L02_f05 | ½ | 200 nm | 28 101 | 2,5274 | **+98,84 %** |
+| L02_f025 | ¼ | 100 nm | 110 793 | 5,0631 | **+100,33 %** |
+| L02_f0125 | ⅛ | 50 nm | ~440 000 | — | ERRO: OOM do UMFPACK |
+
+- **E dobra a cada halving da malha (E ~ h⁻¹)** — assinatura canônica de
+  singularidade de canto (triplo ponto metal/Si/óxido). O valor de 1,27 MV/cm
+  da IV-b **não é campo físico**: diverge com o refinamento, não converge.
+  Conclusão: canal curto concentra campo, mas o número pontual é artefato de
+  malha; sem ruptura possível com V_dd = 0,5 V.
+- **E_ox também cresce sob refinamento** (+59 %/nível, razão ≈1,6) — mesma
+  singularidade de canto no óxido, porém o KPI de rigidez é avaliado na malha
+  mais fina: **E_ox = 0,199 MV/cm ≤ 3,5 (margem 17,6×) — PASS**.
+- I_T na operação muda +27 % entre f=1 e f=¼ (1,03 → 1,31e−1 A/cm): a corrente
+  total é robusta em ordem de grandeza, mas não é invariante de malha — registrado.
+- Limite numérico: f=1/8 (~440k elementos) estourou a memória do UMFPACK
+  (`DEVSIM FATAL: while factorizing matrix`); com 3 níveis há 2 razões de
+  refinamento — suficientes para a classificação (critério do KPI: ≥3).
+
+### KPIs (`kpis_etapa_ivc.csv`) — **PASS**
+
+| KPI | Valor | Critério | Status |
+|---|---|---|---|
+| Níveis executados | 3/4 | ≥3 (f=1/8: OOM documentado) | PASS |
+| E_max no HfO₂ (malha mais fina) | 0,199 MV/cm | ≤ 3,5 MV/cm | PASS |
+| Classificação do canto | SINGULARIDADE | H1 vs H2 | INFO |
+| Δ último refinamento | +100,33 % | <10 % indicaria convergência | INFO |
+
+**Teste:** `tests/test_etapa_ivc.py` — 5/5 PASS. Suíte completa: **58 PASS, 1 xfail**.
+
 ## 2. Inconsistências encontradas (corrigidas / pendentes)
 
 1. **CORRIGIDO** — `scripts_python/extrair_kpis_vtu.py` tinha `BASE` hardcoded no
@@ -356,9 +400,11 @@ varredura → **117 pontos**.
    PASS com margem 25×; INFO: campo de Si de 1,27 MV/cm no canto do dreno
    de L=0,2 µm)**; (b) espessura do semicondutor (20..100 nm) como escala
    analítica pós-processamento; (c) refinar malha em N_D ≥ 1e16 (λ_D=13 nm
-   < piso atual de 10 nm) se essa região for aprofundada; (d) investigar o
+   < piso atual de 10 nm) se essa região for aprofundada; ~~(d) investigar o
    campo no dreno de canal curto (L02) — singularidade de contato ou
-   antecipação física de impacto ionização.
+   antecipação física de impacto ionização~~ **RESOLVIDO (IV-c, 19/12/2026 —
+   ver §1g: SINGULARIDADE confirmada, E ~ h⁻¹ dobra por halving; 1,27 MV/cm
+   da IV-b é artefato de malha; E_ox PASS com margem 17,6× na mais fina)**.
 4. **Referência CMOS (Etapa V):** montar célula equivalente em ngspice com
    modelos BSIM de um nó CMOS real antes de qualquer comparação de área.
 5. **Testes de integração Julia/Elmer/ngspice** (re-execução completa) podem

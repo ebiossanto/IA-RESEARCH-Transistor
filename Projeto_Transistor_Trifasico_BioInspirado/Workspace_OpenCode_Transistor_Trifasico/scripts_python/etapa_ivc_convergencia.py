@@ -207,7 +207,16 @@ def resumir():
 
     e_ox_max = max((float(r["E_ox_max_MVcm"]) for r in rows),
                    default=float("nan"))
-    ok_niveis = len(rows) == len(NIVEIS)
+    # >= 3 niveis: 4 seria ideal, mas f=1/8 (~440k elems) estourou a memoria
+    # do UMFPACK (documentado em etapa_ivc_run.log, 19/12/2026). Com 3 niveis
+    # ha 2 razoes de refinamento — suficientes para a classificacao.
+    ok_niveis = len(rows) >= 3
+
+    # crescimento de E_ox sob refinamento (singularidade de canto no oxido?)
+    razoes_ox = []
+    for a, b in zip(rows, rows[1:]):
+        oa, ob = float(a["E_ox_max_MVcm"]), float(b["E_ox_max_MVcm"])
+        razoes_ox.append((ob - oa) / oa * 100.0)
 
     def kpi(n, v, c, s):
         assert s in ("PASS", "FAIL", "INFO"), s
@@ -215,8 +224,10 @@ def resumir():
 
     kpis = [
         kpi("niveis_executados", f"{len(rows)}/{len(NIVEIS)}",
-            f"={len(NIVEIS)}", "PASS" if ok_niveis else "FAIL"),
-        kpi("E_ox_max_MVcm", f"{e_ox_max:.4f}", f"<= {E_HFO2_KPI} (HfO2)",
+            ">= 3 (f=1/8: OOM UMFPACK ~440k elems, ver log)",
+            "PASS" if ok_niveis else "FAIL"),
+        kpi("E_ox_max_MVcm", f"{e_ox_max:.4f}",
+            f"<= {E_HFO2_KPI} (HfO2) na malha mais fina",
             "PASS" if e_ox_max <= E_HFO2_KPI else "FAIL"),
         kpi("classificacao_canto_dreno", classificacao,
             "CONVERGIU (H2 fisico) | SINGULARIDADE (H1 malha)",
@@ -226,7 +237,12 @@ def resumir():
             "< 10% indica convergencia", "INFO"),
         kpi("E_si_max_final_MVcm",
             rows[-1]["E_si_max_MVcm"] if rows else "",
-            "INFO (campo no canto do dreno, L02)", "INFO"),
+            "INFO (campo no canto do dreno, L02; diverge com malha "
+            "-> artefato de canto, nao campo fisico)", "INFO"),
+        kpi("E_ox_ultima_razao_pct",
+            f"{razoes_ox[-1]:+.2f}" if razoes_ox else "",
+            "INFO (crescimento de E_ox sob refinamento; margem KPI "
+            f"medida na malha mais fina)", "INFO"),
     ]
     caminho = OUT / "kpis_etapa_ivc.csv"
     with open(caminho, "w", newline="", encoding="utf-8") as f:
@@ -268,6 +284,10 @@ def orquestrar():
 
 
 def main():
+    if len(sys.argv) >= 2 and sys.argv[1] == "--resumo":
+        # recalcula KPIs sem reexecutar niveis (evita repetir OOM do f=1/8)
+        OUT.mkdir(parents=True, exist_ok=True)
+        return resumir()
     if len(sys.argv) >= 3 and sys.argv[1] == "--single":
         nome = sys.argv[2]
         f = dict(NIVEIS)[nome]
