@@ -36,14 +36,14 @@ def _kpi(rows, nome):
     raise KeyError(nome)
 
 
-def test_comparacao_6_metricas_completas():
-    """As 5 métricas do plano + break-even, com fonte e nota em cada linha."""
+def test_comparacao_7_metricas_completas():
+    """As 5 métricas do plano + break-even + energia na tau operacional."""
     rows = _ler(CMP)
-    assert len(rows) == 6, len(rows)
+    assert len(rows) == 7, len(rows)
     nomes = {r["metrica"] for r in rows}
     assert nomes == {
-        "area_ativa_um2", "energia_op_fJ_tau1ns", "atraso_ps",
-        "erro_distribuicao_max_pct", "acoplamento_max_ppt",
+        "area_ativa_um2", "energia_op_fJ_tau1ns", "energia_op_fJ_tau_atraso",
+        "atraso_ps", "erro_distribuicao_max_pct", "acoplamento_max_ppt",
         "break_even_energia_ns"}, nomes
     for r in rows:
         assert r["tvt"] and r["cmose"], r["metrica"]
@@ -97,7 +97,16 @@ def test_determinacao_e_valores_cmose_coerentes():
     det = _kpi(rows, "determinacao_vantagem_tecnologica")
     assert det["status"] == "INFO"
     assert "AUSENCIA" in det["valor"] or "VANTAGEM" in det["valor"]
-    assert _kpi(rows, "atraso_TVT_ps")["valor"] == "PENDENTE"
+    # atraso: PENDENTE sem Etapa V-c; numerico (e coerente) com ela
+    atraso_kpi = _kpi(rows, "atraso_TVT_ps")["valor"]
+    vc = BASE / "resultados" / "etapa_14" / "kpis_etapa_vc.csv"
+    if vc.exists():
+        orig = {r["kpi"]: r for r in _ler(vc)}["atraso_conservador_ps"]
+        assert atraso_kpi != "PENDENTE", "V-c existe mas V-b nao o leu"
+        if orig["valor"] not in ("PENDENTE", "n/d"):
+            assert abs(float(atraso_kpi) - float(orig["valor"])) < 0.011
+    else:
+        assert atraso_kpi == "PENDENTE", atraso_kpi
     assert _kpi(rows, "metricas_comparadas")["status"] == "PASS"
 
     kv = {r["kpi"]: r for r in _ler(KPI_V)}

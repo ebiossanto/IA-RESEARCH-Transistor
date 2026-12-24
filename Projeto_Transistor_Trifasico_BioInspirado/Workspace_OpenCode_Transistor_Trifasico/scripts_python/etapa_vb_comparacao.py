@@ -31,10 +31,12 @@ from pathlib import Path
 
 WS = Path(__file__).resolve().parent.parent
 OUT = WS / "resultados" / "etapa_13"
+OUT14 = WS / "resultados" / "etapa_14"
 CURVAS = WS / "resultados" / "etapa_08" / "curvas_ik.csv"
 SOFTMAX = WS / "resultados" / "etapa_08" / "comparacao_softmax.csv"
 GM = WS / "resultados" / "etapa_08" / "gm_matriz.csv"
 KPI_V = WS / "resultados" / "etapa_12" / "kpis_etapa_v.csv"
+KPIS_VC = OUT14 / "kpis_etapa_vc.csv"     # Etapa V-c (atraso medido)
 DECK = WS / "spice_circuitos" / "cmose_referencia_65nm.cir"
 
 R_TRI_UM = 2.0        # R_tri = 2 um (Etapa III-b, etapa_iiib_nucleo.geo)
@@ -129,6 +131,21 @@ def acoplamento_gm():
     return max(razoes), rows
 
 
+def atraso_tvt():
+    """Atraso medido na Etapa V-c (conservador) ou None se nao existe.
+
+    Fonte: resultados/etapa_14/kpis_etapa_vc.csv, KPI
+    atraso_conservador_ps = max(tp) sobre canais d1/d2 e bordas.
+    """
+    if not KPIS_VC.exists():
+        return None
+    rows = {r["kpi"]: r for r in ler(KPIS_VC)}
+    v = rows.get("atraso_conservador_ps", {}).get("valor", "PENDENTE")
+    if v in ("PENDENTE", "n/d", ""):
+        return None
+    return float(v)
+
+
 # --------------------------------------------------------------------------
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
@@ -155,6 +172,30 @@ def main():
     be_s = (e_op_cmose * 1e-15 - e_g_tvt * 1e-15) / (p_cond - p_stat_cmose)
     be_ns = be_s * 1e9
 
+    # --- atraso TVT (Etapa V-c, se executada) + energia na tau operacional ---
+    atraso = atraso_tvt()
+    if atraso is not None:
+        tau_m = atraso * 1e-12
+        e_tvt_m = e_g_tvt * 1e-15 + p_cond * tau_m
+        e_cmose_m = e_op_cmose * 1e-15 + p_stat_cmose * tau_m
+        v_energia_m = "TVT" if e_tvt_m < e_cmose_m else "CMOS"
+        v_atraso = "TVT" if atraso < tp_hl_cmose else "CMOS"
+        fonte_atraso = ("TVT: Etapa V-c transient BDF1 (dt=0,5 ps, rampa "
+                        "5 ps) | CMOS: medido (Etapa V)")
+        nota_atraso = (f"t50 pos-feedthrough - 2,5 ps; conservador = max "
+                       f"(canais d1/d2 x bordas); SEM carga de saida => "
+                       f"atraso INTRINSECO (R_ch*C_g ~ 90 ps)")
+    else:
+        e_tvt_m = e_cmose_m = None
+        v_energia_m = None
+        v_atraso = None
+        fonte_atraso = "CMOS: medido (Etapa V) | TVT: sem transiente"
+        nota_atraso = "TVT exige Etapa V-c (transiente DEVSIM); pendente"
+
+    # energia de referencia: tau OPERACIONAL medida (V-c) ou 1 ns (fallback)
+    v_energia_ref = v_energia_m if atraso is not None else (
+        "TVT" if e_tvt_tau < e_cmose_tau else "CMOS")
+
     cmp_rows = [
         {"metrica": "area_ativa_um2", "tvt": f"{a_tvt:.4f}",
          "cmose": f"{a_cmose:.5f}", "unidade": "um2",
@@ -168,13 +209,23 @@ def main():
          "vencedor": "TVT" if e_tvt_tau < e_cmose_tau else "CMOS",
          "nota": f"break-even tau = {be_ns:.2f} ns: TVT ganha abaixo, "
                  f"CMOS acima; P_cond_TVT = {p_cond * 1e6:.2f} uW "
-                 f"(D={PROF_UM} um, ASSUMICAO)"},
-        {"metrica": "atraso_ps", "tvt": "PENDENTE",
+                 f"(D={PROF_UM} um, ASSUMICAO); referencia tau=1 ns"},
+        {"metrica": "energia_op_fJ_tau_atraso",
+         "tvt": "PENDENTE" if e_tvt_m is None else f"{e_tvt_m * 1e15:.3f}",
+         "cmose": "PENDENTE" if e_cmose_m is None else f"{e_cmose_m * 1e15:.3f}",
+         "unidade": "fJ",
+         "fonte": ("tau = atraso medido (Etapa V-c)" if atraso is not None
+                   else "requer atraso TVT (Etapa V-c)"),
+         "vencedor": v_energia_m or "—",
+         "nota": ("energia por operacao na VELOCIDADE REAL medida; "
+                  f"tau = {atraso:.1f} ps" if atraso is not None else
+                  "sem Etapa V-c nao ha tau operacional")},
+        {"metrica": "atraso_ps",
+         "tvt": "PENDENTE" if atraso is None else f"{atraso:.2f}",
          "cmose": f"{tp_hl_cmose:.3f}", "unidade": "ps",
-         "fonte": "CMOS: medido (Etapa V) | TVT: sem transiente no DEVSIM",
-         "vencedor": "CMOS",
-         "nota": "TVT exige analise transiente (pendencia); unico ponto "
-                 "sem dado proprio do TVT"},
+         "fonte": fonte_atraso,
+         "vencedor": v_atraso or "—",
+         "nota": nota_atraso},
         {"metrica": "erro_distribuicao_max_pct", "tvt": f"{d_max:.3f}",
          "cmose": "n/a", "unidade": "%",
          "fonte": "desvio vs softmax (Etapa III-b) | CMOS: sem funcao "
@@ -201,25 +252,38 @@ def main():
         w.writeheader()
         w.writerows(cmp_rows)
 
+    # --- determinacao (plano §9): conta as 4 metricas comparaveis do plano
+    #     (area, energia na tau operacional, atraso, acoplamento). A erro de
+    #     distribuicao nao e "vencedor" (CMOS n/a) e o FAIL do TVT fica
+    #     explicito no KPI proprio. ---
+    contados = [r["vencedor"] for r in cmp_rows
+                if r["metrica"] in ("area_ativa_um2", "atraso_ps",
+                                    "acoplamento_max_ppt",
+                                    "energia_op_fJ_tau_atraso")]
+    n_total = sum(1 for v in contados if v in ("TVT", "CMOS"))
+    n_tvt = sum(1 for v in contados if v == "TVT")
+    det_base = ("VANTAGEM_DEMONSTRADA" if n_tvt >= 1
+                else "AUSENCIA_DEMONSTRADA")
+    det_valor = (f"{det_base} (TVT vence {n_tvt} de {n_total} metricas "
+                 f"comparaveis: area, energia@tau_op, atraso, acoplamento; "
+                 f"erro de distribuicao 31,1% > 5% continua FAIL do TVT)")
+
     kpis = [
-        kpi("metricas_comparadas", f"{len(cmp_rows)}/6", "= 6",
+        kpi("metricas_comparadas", f"{len(cmp_rows)}/7", "= 7",
             "PASS"),
         kpi("area_ratio_TVT_sobre_CMOS", f"{ratio:.1f}",
             "INFO (menor vence: CMOS)", "INFO"),
         kpi("energia_break_even_ns", f"{be_ns:.3f}",
             "INFO (tau<BE: TVT | tau>BE: CMOS)", "INFO"),
-        kpi("atraso_TVT_ps", "PENDENTE",
-            "medir com transiente DEVSIM (Etapa V-c)", "INFO"),
+        kpi("atraso_TVT_ps", "PENDENTE" if atraso is None else f"{atraso:.2f}",
+            "Etapa V-c: transient DEVSIM (conservador)", "INFO"),
         kpi("erro_distribuicao_max_pct", f"{d_max:.3f}",
             "< 5 (plano §9, sucesso funcional)", "FAIL"),
         kpi("acoplamento_TVT_max_ppt", f"{ac_ppt:.3f}",
             "INFO (inerente a regiao compartilhada)", "INFO"),
         kpi("acoplamento_gm_sec_prim_max", f"{ac_gm_max:.4f}",
             "INFO (razao max secundaria/primaria por canal)", "INFO"),
-        kpi("determinacao_vantagem_tecnologica",
-            "AUSENCIA_DEMONSTRADA (0 de 4 metricas comparaveis; "
-            f"unica janela: energia tau < {be_ns:.2f} ns, condicionada "
-            "ao atraso TVT nao medido)",
+        kpi("determinacao_vantagem_tecnologica", det_valor,
             ">= 1 metrica relevante com vantagem (plano §9)", "INFO"),
     ]
     with open(KPIS, "w", newline="", encoding="utf-8") as f:

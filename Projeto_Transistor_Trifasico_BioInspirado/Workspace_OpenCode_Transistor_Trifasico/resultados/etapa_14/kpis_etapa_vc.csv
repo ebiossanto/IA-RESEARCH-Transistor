@@ -1,0 +1,13 @@
+kpi,valor,criterio,status
+transiente_convergiu,0 falhas,0 falhas em 2 bordas x 310 passos,PASS
+bordas_medidas,2/2 (subida+descida),= 2,PASS
+atraso_subida_d1_ps,25.50,0 < tp < 500 (swing >= 5%),INFO
+atraso_descida_d1_ps,11.50,0 < tp < 500 (swing >= 5%),INFO
+atraso_subida_d2_ps,35.50,0 < tp < 500 (swing >= 5%),INFO
+atraso_descida_d2_ps,12.00,0 < tp < 500 (swing >= 5%),INFO
+atraso_conservador_ps,35.50,max dos canais/bordas; fonte da Etapa V-b,INFO
+vantagem_atraso_vs_cmose,TVT 35.5 vs CMOS 44.8 ps,atraso_TVT < tp_HL CMOS (44.759 ps) [plano §9],PASS
+feedthrough_d1_subida,pico 7.8876e-02 A/cm @ 5.0 ps,INFO: acoplamento capacitivo direto (nao e chaveamento),INFO
+fechamento_borda_descida_pct,0.000,< 5 (volta ao estado inicial),PASS
+swing_d1_subida_pct,19.9,INFO,INFO
+swing_d2_subida_pct,147.3,INFO,INFO

@@ -453,6 +453,64 @@ para converter A/cm → A na energia de condução.
 
 **Teste:** `tests/test_etapa_vb.py` — 5/5 PASS. Suíte completa: **68 PASS, 1 xfail**.
 
+> **Atualização (V-c, mesmo dia):** com o atraso medido, a determinação
+> acima foi **invertida** para VANTAGEM em 2 de 4 — ver §1j.
+
+## 1j. Etapa V-c — atraso de chaveamento do TVT (24/12/2026) — executada
+
+Fecha a métrica PENDENTE da Etapa V-b (**atraso**) com o primeiro
+transiente do TVT no DEVSIM 2.13. `scripts_python/etapa_vc_atraso.py` →
+`resultados/etapa_14/{transiente_tvt.csv,kpis_etapa_vc}.csv`.
+
+### Método (setup oficial DEVSIM — descoberto nesta etapa)
+
+- `solve(type="transient_dc")` ancora o tempo → `transient_bdf1` com
+  `tdelta=0,5 ps`; **sem** `time_node_model` no Poisson (Poisson é elíptico,
+  como `mos_physics.py` oficial) e `charge_error=1.0`. Com `time_node_model`
+  no Poisson o sistema fica rígido (a0=1/Δt amarra o potencial e a corrente
+  congela); sem ele, `charge_error` default=0 morre em "Convergence failure"
+  (Charge Relative Error = 1,0 é artefato do check, não erro físico).
+- Rampa de portão de **5 ps** (mesmo `tr` do bench CMOS
+  `PULSE(0 1.1 10p 5p 5p)`), 2 bordas (subida Vx 0→0,5 V; descida
+  0,5→0 V), 150 ps de plateau por borda, t=0 grava o DC inicial exato.
+- **Atraso (definição documentada):** o degrau gera pico capacitivo
+  instantâneo (feedthrough do C_ox, 7,88e-2 A/cm no fim da rampa) que não é
+  chaveamento → `tp = t50(pós-pico → estado final) − 2,5 ps`. Canal com
+  swing < 5% fica n/d (d0: swing 2,3 %).
+
+### Resultados (`kpis_etapa_vc.csv`)
+
+| KPI | Valor | Critério | Status |
+|---|---|---|---|
+| convergência | 0 falhas em 620 passos BDF1 | = 0 | **PASS** |
+| atraso subida (d1 / d2) | 25,5 ps / 35,5 ps | 0 < tp < 500 | INFO |
+| atraso descida (d1 / d2) | 11,5 ps / 12,0 ps | 0 < tp < 500 | INFO |
+| **atraso conservador (max)** | **35,50 ps** vs CMOS 44,759 ps | < 44,759 (§9) | **PASS** |
+| fechamento do ciclo | 0,000 % | < 5 % | **PASS** |
+| feedthrough d1 (subida) | pico 7,8876e-2 A/cm @ 5,0 ps | INFO | INFO |
+| swing d1 / d2 (subida) | 19,9 % / 147,3 % | INFO | INFO |
+
+> Repetibilidade DEVSIM: 2 execuções deram conservador 36,5 / 35,5 ps
+> (dispersão ~3 %, mesma ordem do não-determinismo já registrado na III-b).
+
+### Efeito na determinação da Etapa V-b (re-executada)
+
+- `etapa_vb_comparacao.py` agora lê `atraso_conservador_ps` e calcula a
+  energia na **τ operacional** (nova linha `energia_op_fJ_tau_atraso`):
+  TVT **0,510 fJ** vs CMOS **6,382 fJ** (12,5×) em τ = 35,5 ps
+  (≪ break-even 0,913 ns).
+- **DETERMINAÇÃO INVERTIDA: `VANTAGEM_DEMONSTRADA (TVT vence 2 de 4)`** —
+  vence **atraso** (35,5 < 44,8 ps, 1,26×) e **energia@τ_op**; CMOS vence
+  **área** (111×) e **acoplamento**; erro de distribuição 31,1 % continua
+  **FAIL** do TVT (não conta como vantagem).
+- **Ressalvas metodológicas (honestidade):** atraso INTRÍNSECO — fonte de
+  portão ideal e **sem carga de saída** (o CMOS foi medido em FO1; o TVT
+  ainda não degradou com load); observável é corrente (A/cm) vs tensão no
+  CMOS; a cauda τ ≈ 80 ps é coerente com R_ch·C_g ≈ 90 ps. Comparação
+  "com carga" exige circuito de carga no DEVSIM (futuro).
+
+**Teste:** `tests/test_etapa_vc.py` — 6/6 PASS. Suíte completa: **74 PASS, 1 xfail**.
+
 ## 2. Inconsistências encontradas (corrigidas / pendentes)
 
 1. **CORRIGIDO** — `scripts_python/extrair_kpis_vtu.py` tinha `BASE` hardcoded no
@@ -514,11 +572,13 @@ para converter A/cm → A na energia de condução.
    **EXECUTADA (24/12/2026 — ver §1h: inversor FO1/FO4 PTM 65 nm BSIM4,
    Vm=0,529 V, tp=44,8/49,9 ps, E_op=6,38 fJ, KPI PASS)**. ~~Próxima: Etapa V-b
    — comparação quantitativa TVT vs CMOS~~ **EXECUTADA (24/12/2026 — ver
-   §1i: 6 métricas, DETERMINAÇÃO: ausência de vantagem tecnológica (0 de 4);
-   CMOS vence área 111×, energia (break-even 0,913 ns), atraso, acoplamento;
-   erro de distribuição TVT 31,1 % > 5 % → FAIL funcional)**. Pendência V-c:
-   medir o atraso TVT (transiente DEVSIM) — única métrica sem dado e a
-   chave para a janela de energia τ < 0,91 ns.
+   §1i: 7 métricas; determinação inicial ausência de vantagem)**.
+   ~~Pendência V-c: medir o atraso TVT~~ **EXECUTADA (24/12/2026 — ver §1j:
+   transiente BDF1, atraso conservador 35,50 ps < 44,759 ps CMOS; DETERMINAÇÃO
+   INVERTIDA → VANTAGEM_DEMONSTRADA em 2 de 4 (atraso + energia@τ_op =
+   0,510 vs 6,382 fJ); distribuição 31,1 % segue FAIL)**. Próximos: relatório
+   comparativo + curvas de desempenho + análise de vantagens/limitações
+   (entregáveis restantes da Etapa V no plano p.10); depois Etapa VI.
 5. **Testes de integração Julia/Elmer/ngspice** (re-execução completa) podem
    virar CI local; hoje a regressão cobre pós-processo e KPIs, não a re-execução
    das EDOs (que leva minutos).

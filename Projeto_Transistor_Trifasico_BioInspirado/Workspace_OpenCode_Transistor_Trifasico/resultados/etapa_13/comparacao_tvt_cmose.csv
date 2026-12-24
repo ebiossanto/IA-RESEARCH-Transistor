@@ -1,7 +1,8 @@
 metrica,tvt,cmose,unidade,fonte,vencedor,nota
 area_ativa_um2,2.8191,0.02535,um2,Reuleaux R=2um / parse W*L do deck,CMOS,"CMOS 111.2x menor; TVT = 1 dispositivo 2->3, CMOS equivalente (>=3 espelhos) ainda menor"
-energia_op_fJ_tau1ns,7.018,6.437,fJ,TVT: 1/2*Cg*V^2 + V*I*tau | CMOS: E_op medido + Pst*tau,CMOS,"break-even tau = 0.91 ns: TVT ganha abaixo, CMOS acima; P_cond_TVT = 6.75 uW (D=1.0 um, ASSUMICAO)"
-atraso_ps,PENDENTE,44.759,ps,CMOS: medido (Etapa V) | TVT: sem transiente no DEVSIM,CMOS,TVT exige analise transiente (pendencia); unico ponto sem dado proprio do TVT
+energia_op_fJ_tau1ns,7.018,6.437,fJ,TVT: 1/2*Cg*V^2 + V*I*tau | CMOS: E_op medido + Pst*tau,CMOS,"break-even tau = 0.91 ns: TVT ganha abaixo, CMOS acima; P_cond_TVT = 6.75 uW (D=1.0 um, ASSUMICAO); referencia tau=1 ns"
+energia_op_fJ_tau_atraso,0.510,6.382,fJ,tau = atraso medido (Etapa V-c),TVT,energia por operacao na VELOCIDADE REAL medida; tau = 35.5 ps
+atraso_ps,35.50,44.759,ps,"TVT: Etapa V-c transient BDF1 (dt=0,5 ps, rampa 5 ps) | CMOS: medido (Etapa V)",TVT,"t50 pos-feedthrough - 2,5 ps; conservador = max (canais d1/d2 x bordas); SEM carga de saida => atraso INTRINSECO (R_ch*C_g ~ 90 ps)"
 erro_distribuicao_max_pct,31.101,n/a,%,desvio vs softmax (Etapa III-b) | CMOS: sem funcao de distribuicao,—,"criterio do plano §9 < 5%: media 19.1%, melhor ponto 7.8% — TVT NAO satisfaz"
 acoplamento_max_ppt,7.849,0.000,p.p.,"TVT: grade 3x3, varredura de 1 portao | CMOS: drenos galvanicamente isolados",CMOS,maior deslocamento: Vy fixo=0.0 canal=frac0; inerente a regiao compartilhada (soma das fracoes = 1)
 break_even_energia_ns,0.913,0.913,ns,cruzamento das retas de energia,—,tau < break-even: TVT; tau > break-even: CMOS

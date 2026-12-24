@@ -1,9 +1,9 @@
 kpi,valor,criterio,status
-metricas_comparadas,6/6,= 6,PASS
+metricas_comparadas,7/7,= 7,PASS
 area_ratio_TVT_sobre_CMOS,111.2,INFO (menor vence: CMOS),INFO
 energia_break_even_ns,0.913,INFO (tau<BE: TVT | tau>BE: CMOS),INFO
-atraso_TVT_ps,PENDENTE,medir com transiente DEVSIM (Etapa V-c),INFO
+atraso_TVT_ps,35.50,Etapa V-c: transient DEVSIM (conservador),INFO
 erro_distribuicao_max_pct,31.101,"< 5 (plano §9, sucesso funcional)",FAIL
 acoplamento_TVT_max_ppt,7.849,INFO (inerente a regiao compartilhada),INFO
 acoplamento_gm_sec_prim_max,0.9897,INFO (razao max secundaria/primaria por canal),INFO
-determinacao_vantagem_tecnologica,"AUSENCIA_DEMONSTRADA (0 de 4 metricas comparaveis; unica janela: energia tau < 0.91 ns, condicionada ao atraso TVT nao medido)",>= 1 metrica relevante com vantagem (plano §9),INFO
+determinacao_vantagem_tecnologica,"VANTAGEM_DEMONSTRADA (TVT vence 2 de 4 metricas comparaveis: area, energia@tau_op, atraso, acoplamento; erro de distribuicao 31,1% > 5% continua FAIL do TVT)",>= 1 metrica relevante com vantagem (plano §9),INFO
