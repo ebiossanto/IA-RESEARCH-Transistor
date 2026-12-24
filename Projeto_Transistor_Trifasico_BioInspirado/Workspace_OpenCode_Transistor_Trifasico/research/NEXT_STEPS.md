@@ -349,6 +349,55 @@ medindo E = −∇φ por elemento.
 
 **Teste:** `tests/test_etapa_ivc.py` — 5/5 PASS. Suíte completa: **58 PASS, 1 xfail**.
 
+## 1h. Etapa V — célula de referência CMOS (24/12/2026) — executada
+
+Primeira metade da Etapa V do plano (p.10): **referência CMOS antes de
+qualquer comparação** (§4.4). Inversor FO1/FO4 com modelo **BSIM4 de um nó
+real** — PTM 65 nm bulk (level 54, V_DD = 1,1 V; card público obtido de
+espelho GitHub `arcadia-1/gmoverid-skill`, `ptm65.lib`, proveniência anotada
+no deck e no próprio card).
+`spice_circuitos/cmose_referencia_65nm.cir` + `scripts_python/etapa_v_cmose.py`
+→ `resultados/etapa_12/{vtc,transiente}_cmose_65nm.csv`, `kpis_etapa_v.csv`.
+
+Duas fontes de supply separadas (Vdd1/Vdd2) para **atribuir a energia por
+ramo**: E_op medido só no ramo FO1 (a carga FO4 ficaria diluída na integral
+global e inflaria a referência).
+
+### Métricas de referência (FO1: Wn=130 nm, Wp=260 nm, C_L=10 fF)
+
+| Métrica | Valor | Observação |
+|---|---|---|
+| Vm | 0,529 V | ≈ V_DD/2 (0,48×) ✓ |
+| NML / NMH | 0,380 / 0,466 V | ruidos positivos, simétricos |
+| tp_HL / tp_LH (FO1) | 44,8 / 49,9 ps | simetria n/p ≈ 1,1× |
+| tp_HL (FO4, 40 fF) | 143,9 ps | razão FO4/FO1 = 3,2× |
+| **E_op (FO1)** | **6,38 fJ** | ≈ C·V_DD²/2 = 6,05 fJ ✓ |
+| P_static (Vin=0) | 56,8 nW | vazamento PTM 65 nm |
+| Swing | −0,007..1,110 V | rail-to-rail ( leve overshoot numérico) |
+
+### KPIs (`kpis_etapa_v.csv`) — **PASS** (limites de sanidade do benchmark;
+os critérios tecnológicos de comparação TVT-vs-CMOS são da Etapa V-b)
+
+| KPI | Valor | Critério | Status |
+|---|---|---|---|
+| Vm | 0,529 V | 0,44..0,66 V (0,4..0,6×V_DD) | PASS |
+| NML / NMH | 0,380 / 0,466 V | > 0 | PASS |
+| tp_HL / tp_LH FO1 | 44,8 / 49,9 ps | 0..50 ps | PASS |
+| E_op FO1 | 6,38 fJ | < 100 fJ | PASS |
+
+### Achados
+
+1. **Bug de medição corrigido:** `tp_LH` medido na borda errada (o out sobe
+   na *descida* do Vin, não na subida) — KPI saía FAIL vazio; agora detecta
+   bordas de subida e descida separadamente.
+2. **Energia por célula exigiu supply bifurcado:** com fonte única a
+   integral de i(Vdd) somava FO1+FO4 (28,7 fJ vs 6,38 fJ reais do FO1) —
+   dois ramos, duas fontes, `wrdata` com ambas.
+3. Valores fisicamente coerentes com PTM 65 nm (E_op ≈ analítico, razão
+   FO4/FO1 = 3,2, vazamento nW) — benchmark utilizável como referência.
+
+**Teste:** `tests/test_etapa_v.py` — 5/5 PASS. Suíte completa: **63 PASS, 1 xfail**.
+
 ## 2. Inconsistências encontradas (corrigidas / pendentes)
 
 1. **CORRIGIDO** — `scripts_python/extrair_kpis_vtu.py` tinha `BASE` hardcoded no
@@ -405,8 +454,12 @@ medindo E = −∇φ por elemento.
    antecipação física de impacto ionização~~ **RESOLVIDO (IV-c, 19/12/2026 —
    ver §1g: SINGULARIDADE confirmada, E ~ h⁻¹ dobra por halving; 1,27 MV/cm
    da IV-b é artefato de malha; E_ox PASS com margem 17,6× na mais fina)**.
-4. **Referência CMOS (Etapa V):** montar célula equivalente em ngspice com
-   modelos BSIM de um nó CMOS real antes de qualquer comparação de área.
+4. **Referência CMOS (Etapa V):** ~~montar célula equivalente em ngspice com
+   modelos BSIM de um nó CMOS real antes de qualquer comparação de área~~
+   **EXECUTADA (24/12/2026 — ver §1h: inversor FO1/FO4 PTM 65 nm BSIM4,
+   Vm=0,529 V, tp=44,8/49,9 ps, E_op=6,38 fJ, KPI PASS)**. Próxima: Etapa V-b
+   — comparação quantitativa TVT vs CMOS nas métricas do plano (área,
+   energia/operação, atraso, erro de distribuição &lt; 5 %, acoplamento).
 5. **Testes de integração Julia/Elmer/ngspice** (re-execução completa) podem
    virar CI local; hoje a regressão cobre pós-processo e KPIs, não a re-execução
    das EDOs (que leva minutos).

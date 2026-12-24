@@ -1,0 +1,33 @@
+* Etapa V (plano TVT-3C/N) — Celula de referencia CMOS: inversor FO1/FO4
+* Modelo: PTM 65nm bulk (BSIM4 level 54), VDD nominal 1.1 V
+*   PTM 65nm: Zhao & Cao, "New generation of predictive technology model
+*   for sub-45nm early design exploration", IEEE TED 53(11), 2006.
+*   Card obtido de espelho publico (arcadia-1/gmoverid-skill, ptm65.lib).
+* Saida: wrdata em resultados/etapa_12/ (rodar com cwd = workspace root)
+.include spice_circuitos/modelos/ptm65.lib
+
+Vdd1 vdd1 0 DC 1.1
+Vdd2 vdd2 0 DC 1.1
+Vin in 0 DC 0.55 PULSE(0 1.1 10p 5p 5p 500p 1n)
+
+.subckt inv in out vdd gnd
+* Wp/Wn = 2 para simetria (mobility n ~ 5x p no PTM 65nm)
+Mp out in vdd vdd pmos W=260n L=65n
+Mn out in gnd gnd nmos W=130n L=65n
+.ends
+
+X1 in out1 vdd1 0 inv
+C1 out1 0 10f
+X2 in out2 vdd2 0 inv
+C2 out2 0 40f
+
+.control
+set noaskquit
+set wr_singlescale
+dc Vin 0 1.1 0.005
+wrdata resultados/etapa_12/vtc_raw.txt v(out1) v(in)
+tran 0.5p 3n
+wrdata resultados/etapa_12/trans_raw.txt v(out1) v(out2) v(in) i(Vdd1) i(Vdd2)
+quit
+.endc
+.end

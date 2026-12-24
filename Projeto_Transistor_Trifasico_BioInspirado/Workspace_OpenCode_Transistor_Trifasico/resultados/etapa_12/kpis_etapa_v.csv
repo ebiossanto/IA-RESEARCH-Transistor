@@ -1,0 +1,11 @@
+kpi,valor,criterio,status
+VDD_V,1.10,PTM 65nm nominal,INFO
+Vm_V,0.5294,"em [0.440, 0.660] (0,4..0,6 x VDD)",PASS
+NML_V,0.3804,> 0,PASS
+NMH_V,0.4657,> 0,PASS
+tp_HL_FO1_ps,44.759,> 0 e < 50 ps,PASS
+tp_LH_FO1_ps,49.899,> 0 e < 50 ps,PASS
+tp_HL_FO4_ps,143.869,INFO (carga 40 fF; referencia de fanout),INFO
+E_op_fJ,6.380,"< 100 fJ (ramo FO1: E_ciclo/2, sem carga FO4)",PASS
+P_static_W,5.675e-08,"INFO (janela Vin=0, fora das bordas)",INFO
+swing_out_V,1.110..-0.007,INFO (rail-to-rail esperado),INFO
