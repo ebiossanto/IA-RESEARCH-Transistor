@@ -1,0 +1,9 @@
+kpi,valor,criterio,status
+configs_executadas,6/6,=6,PASS
+gate_g0_erro_distribuicao_lt_5pct,31.687 (a_tox5),"< 5 em alguma config (gate G0, sec. 9)",FAIL
+erro_distribuicao_piso_00_min_pct,31.687,"< 5 (split estrutural em (0,0): fonte em 1 lado)",FAIL
+melhor_config_vs_base_IIIb,31.687 vs 31.101,< base (reducao do erro),INFO
+fase_B_geometria_necessaria,SIM,SIM se gate G0 continuar ABERTO (fonte central simetrica),INFO
+conservacao_carga_max,5.348e-15,< 1e-9,PASS
+sinal_Ik_positivo_e_gm_ativo,True,True,PASS
+faixas_plano_respeitadas,True,"ND 1e14..1e17, t_ox 5..50 nm, L 0,2..2 um (p. 9)",PASS

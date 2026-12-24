@@ -578,6 +578,52 @@ Fecha a **última etapa do plano TVT-3C/N** (p.10–11). Dois scripts:
 **Teste:** `tests/test_etapa_vi.py` — 7/7 PASS. Suíte completa: **87 PASS, 1 xfail**.
 **Plano TVT-3C/N: etapas I a VI executadas.**
 
+## 1m. Pós-plano G0, Fase A — varredura paramétrica (24/12/2026) — executada
+
+Gate G0 do plano de fabricação (§9, p.8): erro máximo de distribuição
+**< 5 % em TODOS os 9 pontos da grade 3×3**. Fase A testou se a varredura
+paramétrica dentro das faixas do plano fecha o gate **sem** tocar geometria.
+
+**Script:** `scripts_python/etapa_g0_distribuicao.py` →
+`resultados/etapa_17/{varredura_g0,pontos_g0,kpis_g0}.csv`, `erro_g0.png`,
+`etapa_g0_run.log`. 6 configs (nd/tox/L isolados + 3 combinações), deck
+DEVSIM III-b reutilizado, malha própria (`g0_`), linha de base `base_IIIb`
+derivada de `etapa_08/` sem re-run. Regra de malha G0: `lc_ox = lc_fine`
+(desvio documentado da Etapa IV — a regra `min(lc_fine, t_ox)` gerou
+206.923 equações para t_ox=5 nm num óxido só-Poisson; cross-check de
+sanidade contra IV-tox5 registrado em `kpis_g0.csv`).
+
+**Resultado — NEGATIVO (gate continua ABERTO):**
+
+| config | erro_max % | erro(0,0) % | β_aj |
+|---|---|---|---|
+| base III-b | 31,101 | 31,101 | 1,00 |
+| a_nd1e14 | 33,297 | 33,297 | 0,75 |
+| **a_tox5** | **31,687** | **31,687** | 0,95 |
+| a_L05 | 33,319 | 33,319 | 0,90 |
+| a_nd1e14_tox5 | 33,306 | 33,306 | 0,70 |
+| a_tox5_L05 | 33,329 | 33,329 | 0,80 |
+| a_nd1e14_tox5_L05 | 33,323 | 33,323 | 0,60 |
+
+- **Nenhuma config vence a base** (melhor 31,687 % vs 31,101 %); piso
+  estável em **31,7–33,3 %** — 6× acima do alvo de 5 %.
+- **`erro_max ≡ erro_00` em todas as configs:** o pior ponto é sempre
+  (0,0), onde o ref é (⅓,⅓,⅓) para qualquer β. Confirma a hipótese de
+  **piso ESTRUTURAL** — o split da fonte (fonte em 1 lado, d2 estrelado)
+  não é acessível por nd/t_ox/L; parâmetros mudam a força de porta, não
+  a simetria de alimentação. `f2(0,0) → 0,000–0,022`.
+- Conservação de carga ≤ 5,3e-15, I_k > 0, faixas do plano respeitadas.
+
+**KPIs (`kpis_g0.csv`):** 5 PASS / **2 FAIL** (`gate_g0_erro_distribuicao_lt_5pct`,
+`erro_distribuicao_piso_00_min_pct`) / 1 INFO (`fase_B_geometria_necessaria = SIM`).
+
+**Consequência:** Fase A esgotada → **Fase B (redesenho geométrico:
+fonte central simétrica + gate nos lados S12/S20/S01 nas direções da
+spec §6)** é o próximo experimento do G0.
+
+**Teste:** `tests/test_etapa_g0.py` — 5/5 PASS. Suíte completa:
+**92 PASS, 1 xfail**.
+
 ## 2. Inconsistências encontradas (corrigidas / pendentes)
 
 1. **CORRIGIDO** — `scripts_python/extrair_kpis_vtu.py` tinha `BASE` hardcoded no
@@ -653,8 +699,11 @@ Fecha a **última etapa do plano TVT-3C/N** (p.10–11). Dois scripts:
    vs DEVSIM) e WTA com troca de canal; 4 documentos em docs/; entregáveis
    5/5; plano de fabricação CONDICIONADO com gates G0–G3 abertos;
    suíte 87 PASS, 1 xfail — PLANO I–VI CONCLUÍDO)**.
-   **Pós-plano (prioridades):** (1) fechar G0 — erro de distribuição
-   < 5 % via redesenho de geometria (Etapa IV); (2) G1 — atraso com
+   **Pós-plano (prioridades):** (1) fechar G0 — ~~erro de distribuição
+   < 5 % via varredura paramétrica~~ **Fase A EXECUTADA e NEGATIVA
+   (24/12/2026 — ver §1m: melhor 31,687 %, piso estrutural em (0,0),
+   gate ABERTO)** → **próximo: Fase B — redesenho geométrico (fonte
+   central simétrica)**; (2) G1 — atraso com
    carga real no DEVSIM; (3) revisão de literatura antes de qualquer
    submissão do artigo preliminar.
 5. **Testes de integração Julia/Elmer/ngspice** (re-execução completa) podem
