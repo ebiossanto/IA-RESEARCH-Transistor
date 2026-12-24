@@ -398,6 +398,61 @@ os critérios tecnológicos de comparação TVT-vs-CMOS são da Etapa V-b)
 
 **Teste:** `tests/test_etapa_v.py` — 5/5 PASS. Suíte completa: **63 PASS, 1 xfail**.
 
+## 1i. Etapa V-b — comparação quantitativa TVT vs CMOS (24/12/2026) — executada
+
+Fecha a Etapa V do plano (p.10): as **5 métricas** exigidas com o critério
+de conclusão (§9): *determinação quantitativa de existência ou ausência de
+vantagem tecnológica*. Tudo recalculado de dado existente (nada inventado):
+grade III-b (`etapa_08/`) para TVT, `kpis_etapa_v.csv` (Etapa V) para CMOS,
+geometria por fórmula/parse (Reuleaux; W·L do deck).
+Única suposição explícita: profundidade fora do plano **D = 1 µm** (2D→3D)
+para converter A/cm → A na energia de condução.
+`scripts_python/etapa_vb_comparacao.py` → `resultados/etapa_13/`
+`{comparacao_tvt_cmose,kpis_etapa_vb}.csv`.
+
+### Comparação (TVT: R_tri=2 µm, tox=50 nm, N_D=1e15 | CMOS: PTM 65 nm FO1)
+
+| Métrica | TVT | CMOS | Vencedor |
+|---|---|---|---|
+| Área ativa | 2,819 µm² | 0,0254 µm² | **CMOS (111× menor)** |
+| Energia/op @ τ=1 ns | 7,02 fJ | 6,44 fJ | **CMOS** (break-even 0,913 ns) |
+| Atraso | PENDENTE | 44,8 ps | **CMOS** (único medido) |
+| Erro de distribuição (máx) | **31,1 %** (>5 %) | n/a | — (TVT não satisfaz §9) |
+| Acoplamento entre canais | 7,85 p.p. | 0 (estrutural) | **CMOS** |
+| Break-even de energia | 0,913 ns | — | τ<0,91 ns: TVT; τ>: CMOS |
+
+### KPIs (`kpis_etapa_vb.csv`)
+
+| KPI | Valor | Critério | Status |
+|---|---|---|---|
+| Métricas comparadas | 6/6 | =6 | PASS |
+| Área ratio TVT/CMOS | 111,2 | INFO | INFO |
+| Break-even energia | 0,913 ns | INFO | INFO |
+| Atraso TVT | PENDENTE | transiente DEVSIM (V-c) | INFO |
+| **Erro de distribuição máx** | **31,101 %** | <5 % (§9 funcional) | **FAIL** |
+| Acoplamento TVT | 7,85 p.p. · G_m sec/prim máx 0,99 | INFO | INFO |
+| **Determinação de vantagem** | **AUSENCIA_DEMONSTRADA (0 de 4)** | ≥1 métrica (§9 tecnológico) | INFO |
+
+### RESULTADO CIENTÍFICO — determinação: **ausência de vantagem tecnológica**
+
+1. **CMOS vence em todas as 4 métricas comparáveis** (área 111×, energia
+   para τ>0,91 ns, atraso único medido, acoplamento 0 por construção).
+2. **Única janela do TVT:** energia para τ < 0,91 ns (gate C_g=1,08 fF →
+   0,27 fJ vs 6,38 fJ de chaveamento CMOS), condicionada ao **atraso TVT
+   não medido** — se τ_op for sub-ns, a balança energética vira.
+3. **Critério funcional falha:** erro de distribuição 31,1 % (mín 7,8 %)
+   vs <5 % exigido — mesmo o melhor ponto (0,5;0,5) não passa. O TVT
+   atual não é um distribuidor preciso; é um dispositivo de controle
+   vetorial com redistribuição grosseira.
+4. Acoplamento 7,85 p.p. é **inerente** à soma das frações (=1 numa
+   região compartilhada); no CMOS é 0 porque os drenos são galvânicos
+   separados — comparação estrutural, não de qualidade.
+5. Nota: a razão G_m secundária/primária = 0,99 mostra que **um canal
+   (I2) é quase igualmente controlado pelos dois portões** — o "canal
+   vetorial" puro existe; os canais I0/I1 têm gate dominante.
+
+**Teste:** `tests/test_etapa_vb.py` — 5/5 PASS. Suíte completa: **68 PASS, 1 xfail**.
+
 ## 2. Inconsistências encontradas (corrigidas / pendentes)
 
 1. **CORRIGIDO** — `scripts_python/extrair_kpis_vtu.py` tinha `BASE` hardcoded no
@@ -457,9 +512,13 @@ os critérios tecnológicos de comparação TVT-vs-CMOS são da Etapa V-b)
 4. **Referência CMOS (Etapa V):** ~~montar célula equivalente em ngspice com
    modelos BSIM de um nó CMOS real antes de qualquer comparação de área~~
    **EXECUTADA (24/12/2026 — ver §1h: inversor FO1/FO4 PTM 65 nm BSIM4,
-   Vm=0,529 V, tp=44,8/49,9 ps, E_op=6,38 fJ, KPI PASS)**. Próxima: Etapa V-b
-   — comparação quantitativa TVT vs CMOS nas métricas do plano (área,
-   energia/operação, atraso, erro de distribuição &lt; 5 %, acoplamento).
+   Vm=0,529 V, tp=44,8/49,9 ps, E_op=6,38 fJ, KPI PASS)**. ~~Próxima: Etapa V-b
+   — comparação quantitativa TVT vs CMOS~~ **EXECUTADA (24/12/2026 — ver
+   §1i: 6 métricas, DETERMINAÇÃO: ausência de vantagem tecnológica (0 de 4);
+   CMOS vence área 111×, energia (break-even 0,913 ns), atraso, acoplamento;
+   erro de distribuição TVT 31,1 % > 5 % → FAIL funcional)**. Pendência V-c:
+   medir o atraso TVT (transiente DEVSIM) — única métrica sem dado e a
+   chave para a janela de energia τ < 0,91 ns.
 5. **Testes de integração Julia/Elmer/ngspice** (re-execução completa) podem
    virar CI local; hoje a regressão cobre pós-processo e KPIs, não a re-execução
    das EDOs (que leva minutos).
