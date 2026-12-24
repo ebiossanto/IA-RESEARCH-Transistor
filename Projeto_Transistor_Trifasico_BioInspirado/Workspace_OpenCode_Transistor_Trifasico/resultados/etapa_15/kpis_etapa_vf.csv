@@ -1,0 +1,7 @@
+kpi,valor,criterio,status
+entregaveis_etapa_v,4/4,CMOS ref + relatorio + curvas + analise (p.10),PASS
+curvas_geradas,2 PNG + 2 CSV,= 2 PNG + 2 CSV > 10 kB,PASS
+relatorio_gerado,OK,docs/relatorio_comparativo_etapa_v.md > 3 kB,PASS
+cross_check_break_even_ns,0.913,derivacao E(tau) reproduz KPI V-b 0.913 (+/- 2%),PASS
+determinacao_coerente,VANTAGEM_DEMONSTRADA,titulo no relatorio e identico ao KPI V-b,PASS
+erro_distribuicao_max_pct,31.101,"< 5 (plano §9, segue FAIL do TVT)",FAIL

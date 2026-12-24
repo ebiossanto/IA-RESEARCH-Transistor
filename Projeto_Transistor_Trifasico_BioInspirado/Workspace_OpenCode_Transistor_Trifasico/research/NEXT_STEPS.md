@@ -511,6 +511,34 @@ transiente do TVT no DEVSIM 2.13. `scripts_python/etapa_vc_atraso.py` →
 
 **Teste:** `tests/test_etapa_vc.py` — 6/6 PASS. Suíte completa: **74 PASS, 1 xfail**.
 
+## 1k. Etapa V final — relatório, curvas e análise (24/12/2026) — executada
+
+Fecha os 3 entregáveis restantes da Etapa V (plano p.10; o 1º, circuito
+CMOS de referência, foi a §1h). `scripts_python/etapa_vf_relatorio.py` →
+`docs/relatorio_comparativo_etapa_v.md` + `resultados/etapa_15/`.
+
+- **Relatório comparativo** (9 seções): entregáveis do plano, CMOS medido,
+  TVT sob teste, tabela das 7 métricas, curvas, determinação, vantagens,
+  limitações e conclusão — **gerado dos CSVs medidos**, nenhum número
+  escrito à mão no documento.
+- **Curvas de desempenho** (2 PNG + 2 CSV): `curva_energia_tau` — E(τ) =
+  carga + P·τ, cruzamento em **0,913 ns** com marcador na τ operacional
+  medida (35,5 ps: TVT 0,510 vs CMOS 6,382 fJ); `curvas_desempenho` —
+  painel 2×3 com as 5 métricas do plano (atraso, área, energia@τ_op,
+  mapa 3×3 do erro de distribuição, acoplamento) + quadro de determinação.
+- **Análise de vantagens e limitações** (§7–8 do relatório): 4 vantagens
+  quantitativas (atraso 1,26×, energia 12,5×, eficiência 2→3 com
+  g_m vetorial 0,99, critério §9 atendido) e 6 limitações honestas
+  (área 111×, distribuição 31,1 % FAIL, acoplamento inerente, atraso
+  intrínseco sem carga de saída, suposição D = 1 µm, não-determinismo 3 %).
+- **Determinação final (p.10 / §9): `VANTAGEM_DEMONSTRADA` (TVT 2 de 4 —
+  atraso e energia@τ_op)**; distribuição < 5 % segue não atendida.
+- Energia TVT derivada das 2 âncoras da V-b (τ=1 ns e τ=atraso):
+  e_g = 0,271 fJ, P_cond = 6,748 µW, C_g = 1,082 fF; **cross-check
+  break-even 0,913 ns (±2 %) reproduzido → PASS**.
+
+**Teste:** `tests/test_etapa_vf.py` — 6/6 PASS. Suíte completa: **80 PASS, 1 xfail**.
+
 ## 2. Inconsistências encontradas (corrigidas / pendentes)
 
 1. **CORRIGIDO** — `scripts_python/extrair_kpis_vtu.py` tinha `BASE` hardcoded no
@@ -576,9 +604,13 @@ transiente do TVT no DEVSIM 2.13. `scripts_python/etapa_vc_atraso.py` →
    ~~Pendência V-c: medir o atraso TVT~~ **EXECUTADA (24/12/2026 — ver §1j:
    transiente BDF1, atraso conservador 35,50 ps < 44,759 ps CMOS; DETERMINAÇÃO
    INVERTIDA → VANTAGEM_DEMONSTRADA em 2 de 4 (atraso + energia@τ_op =
-   0,510 vs 6,382 fJ); distribuição 31,1 % segue FAIL)**. Próximos: relatório
-   comparativo + curvas de desempenho + análise de vantagens/limitações
-   (entregáveis restantes da Etapa V no plano p.10); depois Etapa VI.
+   0,510 vs 6,382 fJ); distribuição 31,1 % segue FAIL)**.
+   ~~Relatório comparativo + curvas de desempenho + análise de
+   vantagens/limitações~~ **EXECUTADOS (24/12/2026 — ver §1k:
+   docs/relatorio_comparativo_etapa_v.md gerado dos CSVs + 2 PNG/2 CSV em
+   resultados/etapa_15; Etapa V COMPLETA: 4/4 entregáveis do plano p.10)**.
+   **Próxima: Etapa VI** (avaliação de aplicações e consolidação: circuitos
+   analógicos, demonstrador computacional, processamento vetorial, artigo).
 5. **Testes de integração Julia/Elmer/ngspice** (re-execução completa) podem
    virar CI local; hoje a regressão cobre pós-processo e KPIs, não a re-execução
    das EDOs (que leva minutos).
