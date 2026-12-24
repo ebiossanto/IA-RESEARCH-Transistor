@@ -539,6 +539,45 @@ CMOS de referência, foi a §1h). `scripts_python/etapa_vf_relatorio.py` →
 
 **Teste:** `tests/test_etapa_vf.py` — 6/6 PASS. Suíte completa: **80 PASS, 1 xfail**.
 
+## 1l. Etapa VI — aplicações e consolidação (24/12/2026) — executada
+
+Fecha a **última etapa do plano TVT-3C/N** (p.10–11). Dois scripts:
+
+**1) Demonstrador computacional** — `etapa_vi_demonstrador.py` →
+`resultados/etapa_16/{varredura_wta,jacobiano_crosscheck}.csv`,
+`demonstrador.png`, `kpis_demonstrador_vi.csv`:
+
+- **Modelo comportamental final:** interpolação bilinear de I_k(Vx,Vy)
+  sobre a grade 3×3 (não TCAD), validado: exatidão nodal **0,000e+00**,
+  conservação das frações **5,551e-17**, **Jacobiano vs DEVSIM 8,546 %**
+  (<15 %, limite do bilinear vs derivada pontual), desvio softmax
+  recalculado **31,101 %** (cross-check exato com III-b).
+- **Circuito analógico / processamento vetorial:** varredura WTA suave —
+  **troca de canal dominante** (frac0↔frac1, cruzamento ≈180 mV em
+  Vy=0,25 V), swing frac0 **7,387 p.p./0,5 V**; energia por avaliação
+  **0,510 fJ** a **35,50 ps**.
+
+**2) Consolidação / entregáveis** — `etapa_vi_consolidacao.py` →
+4 documentos em `docs/` (todos gerados dos CSVs, números não manuais) +
+`kpis_entregaveis_vi.csv` (**5/5 PASS**):
+
+| Entregável (p.11) | Documento |
+|---|---|
+| Modelo final da arquitetura | `modelo_final_arquitetura.md` (parâmetros, equações, validação, regime, determinação) |
+| Relatório técnico completo | `relatorio_tecnico_completo.md` (mapa I–VI, 17 indicadores, **4 FAILs explícitos**, como reproduzir) |
+| Código reprodutível | seção "Como reproduzir" (12 scripts + 10 suítes + pytest) |
+| Artigo científico preliminar | `artigo_cientifico_preliminar.md` (com **aviso: sem revisão de literatura, não afirma originalidade**) |
+| Plano de fabricação | `plano_fabricacao.md` — **CONDICIONADO** (gates G0–G3 todos ABERTOS) |
+
+- **Veredito honesto:** resultados **não justificam fabricação ainda**
+  (G0: erro 31,1 % > 5 %; G1: atraso sem carga; G2: área 111×; G3: 2/4).
+  Regra de parada: nada de foundry/máscara/PDK enquanto G0 aberto.
+- KPIs consolidados: **51 PASS / 4 FAIL / 51 INFO** — todos os FAILs do
+  projeto são o mesmo erro de distribuição (raiz III-b), registrado.
+
+**Teste:** `tests/test_etapa_vi.py` — 7/7 PASS. Suíte completa: **87 PASS, 1 xfail**.
+**Plano TVT-3C/N: etapas I a VI executadas.**
+
 ## 2. Inconsistências encontradas (corrigidas / pendentes)
 
 1. **CORRIGIDO** — `scripts_python/extrair_kpis_vtu.py` tinha `BASE` hardcoded no
@@ -609,8 +648,15 @@ CMOS de referência, foi a §1h). `scripts_python/etapa_vf_relatorio.py` →
    vantagens/limitações~~ **EXECUTADOS (24/12/2026 — ver §1k:
    docs/relatorio_comparativo_etapa_v.md gerado dos CSVs + 2 PNG/2 CSV em
    resultados/etapa_15; Etapa V COMPLETA: 4/4 entregáveis do plano p.10)**.
-   **Próxima: Etapa VI** (avaliação de aplicações e consolidação: circuitos
-   analógicos, demonstrador computacional, processamento vetorial, artigo).
+   ~~Etapa VI (aplicações e consolidação)~~ **EXECUTADA (24/12/2026 —
+   ver §1l: demonstrador com modelo bilinear validado (Jacobiano 8,5 %
+   vs DEVSIM) e WTA com troca de canal; 4 documentos em docs/; entregáveis
+   5/5; plano de fabricação CONDICIONADO com gates G0–G3 abertos;
+   suíte 87 PASS, 1 xfail — PLANO I–VI CONCLUÍDO)**.
+   **Pós-plano (prioridades):** (1) fechar G0 — erro de distribuição
+   < 5 % via redesenho de geometria (Etapa IV); (2) G1 — atraso com
+   carga real no DEVSIM; (3) revisão de literatura antes de qualquer
+   submissão do artigo preliminar.
 5. **Testes de integração Julia/Elmer/ngspice** (re-execução completa) podem
    virar CI local; hoje a regressão cobre pós-processo e KPIs, não a re-execução
    das EDOs (que leva minutos).

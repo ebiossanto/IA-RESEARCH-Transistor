@@ -1,0 +1,10 @@
+kpi,valor,criterio,status
+modelo_nodal_max_abs_Acm,0.000e+00,< 1e-12 (interpolação reproduz os 9 pontos medidos),PASS
+fracoes_consistentes_max_abs,5.551e-17,< 1e-9 (I_k/somam vs colunas frac* de curvas_ik),PASS
+jacobiano_vs_gm_max_pct,8.546,< 15 (bilinear 3x3 vs derivada pontual DEVSIM; ruído ~4%),PASS
+desvio_softmax_recalculado_pct,31.101,"= 31.101 (Etapa III-b, ±0.01) — cross-check",PASS
+erro_distribuicao_max_pct,31.101,"< 5 (plano §9, sucesso funcional)",FAIL
+wta_swing_frac0_ppt,7.387,"INFO: varredura Vx 0..0,5 V @ Vy=0,25 (ganho analógico)",INFO
+wta_canal_dominante,"canais dominantes trocam: [0, 1]",INFO: estabilidade da seleção na faixa medida,INFO
+energia_por_avaliacao_fJ,0.510,"INFO: E na τ operacional (Etapa V-b, com carga pendente)",INFO
+latencia_por_avaliacao_ps,35.50,"INFO: atraso conservador (Etapa V-c, sem carga de saída)",INFO

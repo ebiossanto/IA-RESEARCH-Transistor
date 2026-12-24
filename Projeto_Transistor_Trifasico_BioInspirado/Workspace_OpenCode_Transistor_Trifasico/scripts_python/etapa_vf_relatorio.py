@@ -450,6 +450,10 @@ def main():
         kpi("determinacao_coerente", d["det_titulo"],
             "titulo no relatorio e identico ao KPI V-b",
             "PASS" if det_ok else "FAIL"),
+        kpi("carga_portao_fF", f"{d['cg_fF']:.3f}",
+            "e_g/V_SRC^2 (formula da V-b); log V-b = 1.084 fF", "INFO"),
+        kpi("p_cond_tvt_uW", f"{p_cond * 1e6:.3f}",
+            "V_SRC*I_src*D (D=1 um, ASSUMICAO unica)", "INFO"),
         kpi("erro_distribuicao_max_pct", f"{d['erro']:.3f}",
             "< 5 (plano §9, segue FAIL do TVT)", "FAIL"),
     ]

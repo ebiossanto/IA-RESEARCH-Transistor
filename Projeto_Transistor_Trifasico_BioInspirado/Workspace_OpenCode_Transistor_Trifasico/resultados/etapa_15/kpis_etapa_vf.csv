@@ -4,4 +4,6 @@ curvas_geradas,2 PNG + 2 CSV,= 2 PNG + 2 CSV > 10 kB,PASS
 relatorio_gerado,OK,docs/relatorio_comparativo_etapa_v.md > 3 kB,PASS
 cross_check_break_even_ns,0.913,derivacao E(tau) reproduz KPI V-b 0.913 (+/- 2%),PASS
 determinacao_coerente,VANTAGEM_DEMONSTRADA,titulo no relatorio e identico ao KPI V-b,PASS
+carga_portao_fF,1.082,e_g/V_SRC^2 (formula da V-b); log V-b = 1.084 fF,INFO
+p_cond_tvt_uW,6.748,"V_SRC*I_src*D (D=1 um, ASSUMICAO unica)",INFO
 erro_distribuicao_max_pct,31.101,"< 5 (plano §9, segue FAIL do TVT)",FAIL

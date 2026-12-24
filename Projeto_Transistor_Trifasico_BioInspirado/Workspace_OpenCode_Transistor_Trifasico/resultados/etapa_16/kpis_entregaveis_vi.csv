@@ -1,0 +1,7 @@
+kpi,valor,criterio,status
+entregaveis_etapa_vi,5/5,modelo + relatorio + codigo + artigo + plano (p.11),PASS
+docs_gerados,4/4,4 docs > 2 kB em docs/,PASS
+codigo_reprodutivel,12 scripts + 10 suites,>= 12 scripts etapa_* + >= 10 suites + secao 'Como reproduzir',PASS
+determinacao_coerente,VANTAGEM_DEMONSTRADA,mesmo titulo nos 4 documentos == KPI V-b,PASS
+verdicto_fabricacao,CONDICIONADO,G0 (erro<5%) ABERTO: resultados nao justificam fabricacao,INFO
+kpis_consolidados,51 PASS / 4 FAIL / 51 INFO,INFO: soma de todos os KPIs das etapas I..VI,INFO
