@@ -567,11 +567,12 @@ Fecha a **última etapa do plano TVT-3C/N** (p.10–11). Dois scripts:
 | Relatório técnico completo | `relatorio_tecnico_completo.md` (mapa I–VI, 17 indicadores, **4 FAILs explícitos**, como reproduzir) |
 | Código reprodutível | seção "Como reproduzir" (12 scripts + 10 suítes + pytest) |
 | Artigo científico preliminar | `artigo_cientifico_preliminar.md` (com **aviso: sem revisão de literatura, não afirma originalidade**) |
-| Plano de fabricação | `plano_fabricacao.md` — **CONDICIONADO** (gates G0–G3 todos ABERTOS) |
+| Plano de fabricação | `plano_fabricacao.md` — **CONDICIONADO** (G0 FECHADO na Fase B — §1n; G1–G3 abertos) |
 
 - **Veredito honesto:** resultados **não justificam fabricação ainda**
-  (G0: erro 31,1 % > 5 %; G1: atraso sem carga; G2: área 111×; G3: 2/4).
-  Regra de parada: nada de foundry/máscara/PDK enquanto G0 aberto.
+  (G0: ~~erro 31,1 % > 5 %~~ **FECHADO na Fase B, 3,380 % — §1n**;
+  G1: atraso sem carga; G2: área 111×; G3: 2/4).
+  Regra de parada: nada de foundry/máscara/PDK enquanto G1–G3 abertos.
 - KPIs consolidados: **51 PASS / 4 FAIL / 51 INFO** — todos os FAILs do
   projeto são o mesmo erro de distribuição (raiz III-b), registrado.
 
@@ -619,10 +620,73 @@ sanidade contra IV-tox5 registrado em `kpis_g0.csv`).
 
 **Consequência:** Fase A esgotada → **Fase B (redesenho geométrico:
 fonte central simétrica + gate nos lados S12/S20/S01 nas direções da
-spec §6)** é o próximo experimento do G0.
+spec §6)** é o próximo experimento do G0 → **EXECUTADA, G0 FECHADO
+(27/12/2026 — ver §1n)**.
 
 **Teste:** `tests/test_etapa_g0.py` — 5/5 PASS. Suíte completa:
 **92 PASS, 1 xfail**.
+
+## 1n. Pós-plano G0, Fase B — geometria fonte-central + fiação (27/12/2026) — G0 FECHADO
+
+Hipótese da Fase A (§1m): o piso de 31 % é **ESTRUTURAL** (fonte ocupa 1
+lado; d2 estrelado em (0,0)). Fase B redesenha o device:
+
+- **Geometria** `fem_gmsh_elmer/etapa_g0b_geo.geo`: fonte ohmica CENTRAL
+  (disco r = 0,15·R_tri → simetria C3 exata) + 3 faixas HfO₂ (uma por
+  lado, portões g0/g1/g2) + drenos d0/d1/d2 inalterados. Malha em escala
+  idêntica à III-b (lc 4e-6/2e-5/4e-6) para isolar a geometria.
+  Bug OCC contornado: `Plane Surface` cria wire com tag=loop+1 no mesmo
+  namespace → loops espaçados +10.
+- **Deck** `scripts_python/etapa_g0b_geometria.py` → `resultados/etapa_18/`
+  (grade 3×3 ordem cobra, β LS idêntico III-b, rampa 0,025 V; `_resolver`
+  local com `absolute_error=1e7` — bias negativo forte fazia o AbsError da
+  ECE estacionar em ~1e5 e estourar 200 iterações).
+- **Fiação medida no device:** dreno k é flanqueado pelos portões dos
+  lados k−1,k → drive efetivo s_k = g_{k−1}+g_k; com g_k = v_k o índice
+  fica deslocado (medido: em (0,25,0) o device iguala f0=f1, o ref iguala
+  f1=f2). Solução linear única de s_k = v_k: **g_j = −v_{j−1}** (mod 3);
+  depois ajuste de ganho → **g_j = −0,3·v_{j−1}** (β absorve o ganho —
+  a spec §6 não fixa escala de porta, só a forma).
+
+**Piso ELIMINADO por construção:** (0,0) com C3 exata → **0,060 %**
+(vs 31,101 % da III-b). `pontos_g0b.csv`/`kpis_g0b.csv`/`g0b_erro.png`
+guardam a config FINAL; o registro da fiação unitária (0,−1) ficou em
+`*_fioorig.*` + todos os `*_w*`/variantes.
+
+**Varreduras (logs `etapa_g0b_*.log`, todos em etapa_18):**
+
+| varredura | erro_max | gate |
+|---|---|---|
+| geometria s/ fiação unitária: tox5 19,462 · vs03 17,057 · rsrc10 16,940 · cm01 14,745 · **rsrc25 14,134** % | 14,1–19,5 % | ABERTO |
+| fiação base: (0,−0,2) **1,561** · (0,−0,3) **3,380** · (0,−0,35) 4,439 · (0,−0,37) 4,887 · (0,−0,4) 5,540 · (0,−0,5) 7,783 · (−0,05,−0,35) 4,547 % | — | — |
+| cross: rsrc25×(0,−0,35) 3,528 · rsrc25×(0,−0,42) 4,927 · rsrc25×(0,−0,45) 5,554 · cm01×(0,−0,42) 6,075 % | — | — |
+| **FINAL: base × g_j = −0,3·v_j−1** | **3,380 %** (β=0,900; médio 1,629 %) | **FECHADO** |
+
+- **Armadilha da métrica detectada e descartada:** G→0 (portões mortos)
+  faz frações planas → β_fit→0 → ref plana → erro →0 sem resposta
+  nenhuma. §9 exige também "três correntes **controláveis**"; por isso a
+  busca offline (`etapa_g0c_busca_wiring.py`, `busca_wiring_g0b.csv`,
+  3.721 candidatos) impõe modulação ≥ 0,30 e a escolha final fica em
+  **(0,−0,3): erro 3,380 %, modulação 0,334, G_m = 3,73e-3 S/cm** —
+  margem 1,6 pp vs não-determinismo (~3–4 %) e reprodutida **3×
+  idêntica** (3,380 % / β=0,900).
+- **Fronteira erro × ganho (custo registrado):** fiação unitária G_m =
+  3,38e-2 S/cm mas erro 15,7 %; G=0,3 reduz G_m ~9× e fecha o gate.
+  Escolha justificada: §9 quantifica erro (<5 %), não ganho.
+- **Modelo aditivo offline:** I_k ≈ a₀(e^{c·g_{k−1}}+e^{c·g_k}),
+  c = 5,099 1/V — explica o limite estrutural: a mistura linear DEPOIS
+  da exponenciação (cada canal alimenta 2 drenos) impede a forma
+  softmax pura em ganho alto. Fit erra até 12,4 pp → usado só como
+  ranking; a seleção final é por varredura real no DEVSIM.
+
+**KPIs (`kpis_g0b.csv`, config final):** 7 PASS / **0 FAIL** / 4 INFO —
+`gate_g0_erro_distribuicao_lt_5pct = 3.380 PASS`. Variantes com gate
+aberto mantêm FAIL só nos KPIs `*_distribuicao_*` (honestidade global).
+`etapa_vi_consolidacao.py` regenerou `docs/plano_fabricacao.md` com G0
+dinâmico: **G0 FECHADO · G1–G3 abertos · veredito segue CONDICIONADO**.
+
+**Teste:** `tests/test_etapa_g0b.py` — 6/6 PASS. Suíte completa:
+**98 PASS, 1 xfail**.
 
 ## 2. Inconsistências encontradas (corrigidas / pendentes)
 
@@ -701,9 +765,10 @@ spec §6)** é o próximo experimento do G0.
    suíte 87 PASS, 1 xfail — PLANO I–VI CONCLUÍDO)**.
    **Pós-plano (prioridades):** (1) fechar G0 — ~~erro de distribuição
    < 5 % via varredura paramétrica~~ **Fase A EXECUTADA e NEGATIVA
-   (24/12/2026 — ver §1m: melhor 31,687 %, piso estrutural em (0,0),
-   gate ABERTO)** → **próximo: Fase B — redesenho geométrico (fonte
-   central simétrica)**; (2) G1 — atraso com
+   (24/12/2026 — ver §1m: melhor 31,687 %, piso estrutural em (0,0)) →
+   **Fase B EXECUTADA e POSITIVA (27/12/2026 — ver §1n: geometria
+   fonte-central + fiação g_j = −0,3·v_j−1 → 3,380 %, gate G0
+   FECHADO; custo: G_m ~9× menor)**; (2) G1 — atraso com
    carga real no DEVSIM; (3) revisão de literatura antes de qualquer
    submissão do artigo preliminar.
 5. **Testes de integração Julia/Elmer/ngspice** (re-execução completa) podem

@@ -48,6 +48,7 @@ CMP = RES / "etapa_13" / "comparacao_tvt_cmose.csv"
 K_VC = RES / "etapa_14" / "kpis_etapa_vc.csv"
 K_VF = RES / "etapa_15" / "kpis_etapa_vf.csv"
 K_VI = OUT / "kpis_demonstrador_vi.csv"
+K_G0B = RES / "etapa_18" / "kpis_g0b.csv"   # Fase B: config final (g_j=-0,3*v_j-1)
 
 TODOS_KPIS = [T01, T02, T03, T04, T05, K_III, K_IIIB, K_IV, K_IVB,
               K_IVC, K_V, K_VB, K_VC, K_VF, K_VI]
@@ -89,6 +90,13 @@ def kstatus(caminho, nome):
         if r["nome"] == nome:
             return r["status"]
     raise KeyError(nome)
+
+
+def g0_estado():
+    """Gate G0 dinamico (Fase B): kpis_g0b.csv da config final."""
+    nome = "gate_g0_erro_distribuicao_lt_5pct"
+    return kval(K_G0B, nome), ("FECHADO" if kstatus(K_G0B, nome) == "PASS"
+                               else "ABERTO")
 
 
 # ------------------------------------------------------------------ etapas
@@ -498,6 +506,7 @@ fabricação imediata.
 
 
 def gera_plano_fabricacao(d):
+    g0_val, g0_st = g0_estado()
     md = f"""# Plano de fabricação — CONDICIONADO (não autorizado ainda)
 
 **Data:** {TODAY} · **Etapa VI** (plano p.11: "plano de fabricação,
@@ -511,11 +520,13 @@ si só, para autorizar fabricação: os gates abaixo exigem mais.
 
 > **CONDICIONADO — os resultados ATUAIS NÃO justificam fabricação.**
 >
-> Motivos: (1) requisito funcional falho — erro de distribuição
-> {kval(K_VB, 'erro_distribuicao_max_pct')} % > 5 % (§9); (2) área
-> {kval(K_VB, 'area_ratio_TVT_sobre_CMOS')}× a favor do CMOS; (3) atraso
-> medido **sem carga de saída** — a vantagem de {d['n_tvt']}/{d['n_total']}
-> métricas pode inverter com carga real; (4) 2D com D assumida.
+> Motivos: (1) gates G1–G3 abertos — atraso medido **sem carga de
+> saída** (a vantagem de {d['n_tvt']}/{d['n_total']} métricas pode
+> inverter com carga real), área {kval(K_VB, 'area_ratio_TVT_sobre_CMOS')}×
+> a favor do CMOS e 2D com D assumida; (2) **G0 FECHADO** na Fase B
+> ({g0_val} % < 5 %, geometria fonte-central + fiação g_j = −0,3·v_j−1;
+> base III-b = {kval(K_VB, 'erro_distribuicao_max_pct')} % — registro
+> histórico do requisito funcional).
 >
 > Este documento é o **plano condicional**: só se executa se os gates
 > G0–G3 abaixo forem todos atendidos em simulação.
@@ -524,20 +535,22 @@ si só, para autorizar fabricação: os gates abaixo exigem mais.
 
 | Gate | Objetivo | Critério de saída | Valor atual | Status |
 |---|---|---|---|---|
-| **G0** | Distribuição precisa | erro máx. < 5 % em TODOS os pontos da grade | {kval(K_VB, 'erro_distribuicao_max_pct')} % | **ABERTO** |
+| **G0** | Distribuição precisa | erro máx. < 5 % em TODOS os pontos da grade | {g0_val} % (Fase B; III-b = {kval(K_VB, 'erro_distribuicao_max_pct')} %) | **{g0_st}** |
 | **G1** | Atraso com carga | tp TVT com carga de saída < {kval(K_V, 'tp_HL_FO1_ps')} ps (CMOS FO1) | {kval(K_VC, 'atraso_conservador_ps')} ps (sem carga) | **ABERTO** |
 | **G2** | Área competitiva | razão área TVT/CMOS ≤ 10 (meta proposta, a validar) | {kval(K_VB, 'area_ratio_TVT_sobre_CMOS')}× | **ABERTO** |
-| **G3** | Vantagem consolidada | ≥ 3 de 4 métricas com vantagem + G0 cumprido | {d['n_tvt']}/4, G0 falho | **ABERTO** |
+| **G3** | Vantagem consolidada | ≥ 3 de 4 métricas com vantagem + G0 cumprido | {d['n_tvt']}/4, G0 {'cumprido' if g0_st == 'FECHADO' else 'falho'} | **ABERTO** |
 
 Só com **G0–G3 fechados** o plano passa de CONDICIONADO para
 **AUTORIZADO** (estudo de fabricação/foundry).
 
 ## 3. Frentes de trabalho antes de qualquer fabricação (por gate)
 
-- **G0 — geometria de distribuição (prioridade):** redesenho assimétrico
-  dos canais/drenos, ajuste de N_D e espessura de óxido, explorando a
-  faixa onde o erro já cai para 7,8 % (melhor ponto da grade, Etapa
-  III-b); varredura paramétrica no DEVSIM (herança da Etapa IV).
+- **G0 — FECHADO (Fase B, {TODAY}):** geometria fonte-central simétrica
+  (r_src = 0,15·R_tri, 3 faixas HfO₂, uma por lado) + fiação
+  g_j = −0,3·v_j−1 → erro {g0_val} %, piso 0,060 %, β = 0,900.
+  Riscos residuais: o ganho de fiação 0,3 reduz o G_m (~9× vs fiação
+  unitária) e a tolerância de borda/etching (item 2 abaixo) ainda não
+  foi variada contra o gate.
 - **G1 — circuito de carga no DEVSIM:** anexar carga de saída ao
   transient (fonte real + C_load) e re-medir tp; comparar em FO1 igual
   ao bench CMOS.
@@ -563,8 +576,9 @@ Marcadas como perguntas de projeto, não como decisões:
 ## 5. Regra de parada
 
 Nenhuma decisão de fabricação (foundry, máscara, PDK) é tomada enquanto
-G0 estiver aberto. Reavaliação: a cada ciclo de simulação que fechar
-um gate, atualizando este documento e `kpis_entregaveis_vi.csv`.
+qualquer gate G0–G3 estiver aberto (hoje: G1, G2, G3). Reavaliação: a
+cada ciclo de simulação que fechar um gate, atualizando este documento e
+`kpis_entregaveis_vi.csv`.
 
 ## 6. Critério de sucesso do plano condicional
 
@@ -651,7 +665,8 @@ def main():
             "mesmo titulo nos 4 documentos == KPI V-b",
             "PASS" if det_ok else "FAIL"),
         kpi("verdicto_fabricacao", "CONDICIONADO",
-            "G0 (erro<5%) ABERTO: resultados nao justificam fabricacao",
+            f"G0 {g0_estado()[1]}; G1-G3 ABERTOS: "
+            "resultados nao justificam fabricacao",
             "INFO"),
         kpi("kpis_consolidados",
             f"{cont['PASS']} PASS / {cont['FAIL']} FAIL / {cont['INFO']} INFO",

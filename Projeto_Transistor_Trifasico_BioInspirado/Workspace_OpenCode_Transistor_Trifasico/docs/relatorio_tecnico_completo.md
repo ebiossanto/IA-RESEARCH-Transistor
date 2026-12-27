@@ -1,6 +1,6 @@
 # Relatório técnico completo — Projeto Transistor Trifásico Bio-Inspirado
 
-**Data:** 2026-12-24 · **Escopo:** etapas I a VI do plano de pesquisa
+**Data:** 2026-12-27 · **Escopo:** etapas I a VI do plano de pesquisa
 TVT-3C/N (meses 1–12) · **Consolidação:** Etapa VI.
 
 > Documento gerado por `scripts_python/etapa_vi_consolidacao.py` a partir
@@ -85,6 +85,9 @@ Ordem de execução (Windows, Python 3.15, DEVSIM 2.13.0, Gmsh 4.15.2,
 ngspice-47):
 
 ```
+  python scripts_python/etapa_g0_distribuicao.py
+  python scripts_python/etapa_g0b_geometria.py
+  python scripts_python/etapa_g0c_busca_wiring.py
   python scripts_python/etapa_ii_devsim_pilha.py
   python scripts_python/etapa_iii_transporte.py
   python scripts_python/etapa_iiib_portas_isoladas.py

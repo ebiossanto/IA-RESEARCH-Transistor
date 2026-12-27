@@ -1,0 +1,11 @@
+kpi,valor,criterio,status
+gate_g0_erro_distribuicao_lt_5pct,14.134,"< 5 em TODOS os 9 pontos (gate G0 sec. 9, Fase B geometria)",FAIL
+erro_distribuicao_piso_00_pct,0.081,"< 5 (simetria C3 em (0,0): ref = 1/3)",PASS
+softmax_desvio_medio_pct,7.957,INFO (metodo identico III-b),INFO
+softmax_beta_1_V,1.550,"INFO (beta ajustado por LS, spec sec. 6)",INFO
+erro_distribuicao_base_IIIb_pct,31.101,"INFO (cross-check: mesmo metodo, geometria antiga)",INFO
+conservacao_carga_max,1.094e-15,< 1e-9,PASS
+sinal_Ik_positivo_drenos,True,True,PASS
+fracoes_somam_1,True,True,PASS
+Gm_max_Scm,3.767632e-02,> 0 (portao ativo),PASS
+geometria_fonte_central_C3,"r_src=0.25*R_tri, 3 faixas (uma por lado)",True,PASS

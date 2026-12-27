@@ -1,7 +1,7 @@
 # Transistor Trifásico Bio-Inspirado (TVT): modelagem TCAD e avaliação quantitativa frente a CMOS 65 nm
 
 **Autor:** Euzébio (github: ebiossanto) · afiliação a completar
-**Data:** 2026-12-24 · **Status: ARTIGO CIENTÍFICO PRELIMINAR (não revisado)**
+**Data:** 2026-12-27 · **Status: ARTIGO CIENTÍFICO PRELIMINAR (não revisado)**
 
 > **AVISO:** rascunho preliminar de artigo. **A revisão de literatura
 > ainda não foi feita — não se afirma originalidade nem estado da arte.**

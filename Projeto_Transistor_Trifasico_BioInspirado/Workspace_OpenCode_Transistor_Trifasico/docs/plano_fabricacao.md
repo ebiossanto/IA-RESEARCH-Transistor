@@ -1,6 +1,6 @@
 # Plano de fabricação — CONDICIONADO (não autorizado ainda)
 
-**Data:** 2026-12-24 · **Etapa VI** (plano p.11: "plano de fabricação,
+**Data:** 2026-12-27 · **Etapa VI** (plano p.11: "plano de fabricação,
 **caso os resultados justifiquem**").
 
 ## 1. Veredito
@@ -11,11 +11,13 @@ si só, para autorizar fabricação: os gates abaixo exigem mais.
 
 > **CONDICIONADO — os resultados ATUAIS NÃO justificam fabricação.**
 >
-> Motivos: (1) requisito funcional falho — erro de distribuição
-> 31.101 % > 5 % (§9); (2) área
-> 111.2× a favor do CMOS; (3) atraso
-> medido **sem carga de saída** — a vantagem de 2/4
-> métricas pode inverter com carga real; (4) 2D com D assumida.
+> Motivos: (1) gates G1–G3 abertos — atraso medido **sem carga de
+> saída** (a vantagem de 2/4 métricas pode
+> inverter com carga real), área 111.2×
+> a favor do CMOS e 2D com D assumida; (2) **G0 FECHADO** na Fase B
+> (3.380 % < 5 %, geometria fonte-central + fiação g_j = −0,3·v_j−1;
+> base III-b = 31.101 % — registro
+> histórico do requisito funcional).
 >
 > Este documento é o **plano condicional**: só se executa se os gates
 > G0–G3 abaixo forem todos atendidos em simulação.
@@ -24,20 +26,22 @@ si só, para autorizar fabricação: os gates abaixo exigem mais.
 
 | Gate | Objetivo | Critério de saída | Valor atual | Status |
 |---|---|---|---|---|
-| **G0** | Distribuição precisa | erro máx. < 5 % em TODOS os pontos da grade | 31.101 % | **ABERTO** |
+| **G0** | Distribuição precisa | erro máx. < 5 % em TODOS os pontos da grade | 3.380 % (Fase B; III-b = 31.101 %) | **FECHADO** |
 | **G1** | Atraso com carga | tp TVT com carga de saída < 44.759 ps (CMOS FO1) | 35.50 ps (sem carga) | **ABERTO** |
 | **G2** | Área competitiva | razão área TVT/CMOS ≤ 10 (meta proposta, a validar) | 111.2× | **ABERTO** |
-| **G3** | Vantagem consolidada | ≥ 3 de 4 métricas com vantagem + G0 cumprido | 2/4, G0 falho | **ABERTO** |
+| **G3** | Vantagem consolidada | ≥ 3 de 4 métricas com vantagem + G0 cumprido | 2/4, G0 cumprido | **ABERTO** |
 
 Só com **G0–G3 fechados** o plano passa de CONDICIONADO para
 **AUTORIZADO** (estudo de fabricação/foundry).
 
 ## 3. Frentes de trabalho antes de qualquer fabricação (por gate)
 
-- **G0 — geometria de distribuição (prioridade):** redesenho assimétrico
-  dos canais/drenos, ajuste de N_D e espessura de óxido, explorando a
-  faixa onde o erro já cai para 7,8 % (melhor ponto da grade, Etapa
-  III-b); varredura paramétrica no DEVSIM (herança da Etapa IV).
+- **G0 — FECHADO (Fase B, 2026-12-27):** geometria fonte-central simétrica
+  (r_src = 0,15·R_tri, 3 faixas HfO₂, uma por lado) + fiação
+  g_j = −0,3·v_j−1 → erro 3.380 %, piso 0,060 %, β = 0,900.
+  Riscos residuais: o ganho de fiação 0,3 reduz o G_m (~9× vs fiação
+  unitária) e a tolerância de borda/etching (item 2 abaixo) ainda não
+  foi variada contra o gate.
 - **G1 — circuito de carga no DEVSIM:** anexar carga de saída ao
   transient (fonte real + C_load) e re-medir tp; comparar em FO1 igual
   ao bench CMOS.
@@ -63,8 +67,9 @@ Marcadas como perguntas de projeto, não como decisões:
 ## 5. Regra de parada
 
 Nenhuma decisão de fabricação (foundry, máscara, PDK) é tomada enquanto
-G0 estiver aberto. Reavaliação: a cada ciclo de simulação que fechar
-um gate, atualizando este documento e `kpis_entregaveis_vi.csv`.
+qualquer gate G0–G3 estiver aberto (hoje: G1, G2, G3). Reavaliação: a
+cada ciclo de simulação que fechar um gate, atualizando este documento e
+`kpis_entregaveis_vi.csv`.
 
 ## 6. Critério de sucesso do plano condicional
 

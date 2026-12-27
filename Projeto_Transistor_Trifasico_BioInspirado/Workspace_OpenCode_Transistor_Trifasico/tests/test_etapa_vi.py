@@ -145,9 +145,10 @@ def test_plano_fabricacao_condicionado():
     assert DET_ESPERADO in txt
     for gate in ("**G0**", "**G1**", "**G2**", "**G3**"):
         assert gate in txt, gate
-    # gates ABERTOS com os numeros atuais (critério G0 = erro < 5)
-    assert txt.count("ABERTO") >= 4
-    for num in ("31.101", "111.2", "35.50", "44.759"):
+    # gates: G0 FECHADO pela Fase B (3.380 < 5); G1-G3 ABERTOS
+    assert txt.count("ABERTO") >= 3
+    assert "**FECHADO**" in txt
+    for num in ("31.101", "111.2", "35.50", "44.759", "3.380"):
         assert num in txt, num
     assert "revisão de literatura pendente" in txt
 

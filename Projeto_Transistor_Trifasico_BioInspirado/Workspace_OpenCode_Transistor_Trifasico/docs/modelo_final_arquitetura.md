@@ -1,6 +1,6 @@
 # Modelo final da arquitetura — Transistor Trifásico Bio-Inspirado (TVT)
 
-**Data:** 2026-12-24 · **Consolidação:** Etapa VI (plano TVT-3C/N, p.11)
+**Data:** 2026-12-27 · **Consolidação:** Etapa VI (plano TVT-3C/N, p.11)
 **Fonte:** todos os valores de `resultados/etapa_01..16` (CSVs medidos).
 
 ## 1. Princípio de operação
