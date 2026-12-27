@@ -1,0 +1,13 @@
+kpi,valor,criterio,status
+transiente_convergiu,0 falhas,"0 falhas (2 bordas, dt adaptativo 0,5-10 ps)",PASS
+carga_saida_fF,10,"= 10 (FO1 do bench CMOS, C1 out1 0 10f)",INFO
+V_eq_inicial_V,0.3981,equilibrio I_d2=0 com Vx=0 (probe),INFO
+V_eq_final_V,0.2755,"equilibrio I_d2=0 com Vx=0,5 (probe)",INFO
+swing_saida_mV,122.6,INFO: V_eq inicial - final,INFO
+tp_HL_com_carga_ps,4382.31,no descende; 0 < tp < 60000; swing >= 5%,INFO
+tp_LH_com_carga_ps,44107.81,no ascende; 0 < tp < 60000; swing >= 5%,INFO
+atraso_com_carga_conservador_ps,44107.81,"max(tp_HL, tp_LH) com C_load = 10 fF; gate G1 [plano §9]",FAIL
+vantagem_atraso_com_carga_vs_cmose,TVT 44107.8 vs CMOS 44.8 ps,tp com carga < tp_HL CMOS FO1 (44.759 ps),FAIL
+fechamento_borda_descida_pct,49.357,INFO: no carrega com tau ~ 30 ns (I_carga ~ 2e-4 A/cm); janela de 60 ns nao atinge < 5% — snap DC fecha no equilibrio,INFO
+swing_HL_pct,30.8,INFO,INFO
+swing_LH_pct,44.5,INFO,INFO

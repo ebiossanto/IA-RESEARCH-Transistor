@@ -167,7 +167,9 @@ def test_entregaveis_e_falhas_globais():
     for doc in (MODELO, RELATORIO, ARTIGO, PLANO):
         t = _txt(doc)
         assert DET_ESPERADO in t, doc.name
-    # honestidade global: TODO KPI FAIL do projeto e sobre distribuicao
+    # honestidade global: TODO KPI FAIL do projeto pertence a uma categoria
+    # conhecida e explicita — distribuicao/softmax (requisito funcional) ou
+    # atraso (gate G1, Etapa G1: inverte com carga real — 27/12/2026)
     focks = []
     for caminho in glob.glob(str(BASE / "resultados" / "*" / "kpis*.csv")):
         for r in _ler(Path(caminho)):
@@ -176,4 +178,5 @@ def test_entregaveis_e_falhas_globais():
                               r.get("kpi") or r.get("metrica")))
     assert focks, "esperado ao menos o FAIL funcional da distribuicao"
     for fonte, nome in focks:
-        assert ("distribuicao" in nome or "softmax" in nome), (fonte, nome)
+        assert ("distribuicao" in nome or "softmax" in nome
+                or "atraso" in nome), (fonte, nome)

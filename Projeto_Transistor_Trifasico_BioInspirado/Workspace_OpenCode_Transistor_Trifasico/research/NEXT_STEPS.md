@@ -564,17 +564,19 @@ Fecha a **última etapa do plano TVT-3C/N** (p.10–11). Dois scripts:
 | Entregável (p.11) | Documento |
 |---|---|
 | Modelo final da arquitetura | `modelo_final_arquitetura.md` (parâmetros, equações, validação, regime, determinação) |
-| Relatório técnico completo | `relatorio_tecnico_completo.md` (mapa I–VI, 17 indicadores, **4 FAILs explícitos**, como reproduzir) |
-| Código reprodutível | seção "Como reproduzir" (12 scripts + 10 suítes + pytest) |
+| Relatório técnico completo | `relatorio_tecnico_completo.md` (mapa I–VI, 17 indicadores, **6 FAILs explícitos**, como reproduzir) |
+| Código reprodutível | seção "Como reproduzir" (16 scripts + 13 suítes + pytest) |
 | Artigo científico preliminar | `artigo_cientifico_preliminar.md` (com **aviso: sem revisão de literatura, não afirma originalidade**) |
-| Plano de fabricação | `plano_fabricacao.md` — **CONDICIONADO** (G0 FECHADO na Fase B — §1n; G1–G3 abertos) |
+| Plano de fabricação | `plano_fabricacao.md` — **CONDICIONADO** (G0 FECHADO na Fase B — §1n; G1 ABERTO com carga — §1o; G2–G3 abertos) |
 
 - **Veredito honesto:** resultados **não justificam fabricação ainda**
   (G0: ~~erro 31,1 % > 5 %~~ **FECHADO na Fase B, 3,380 % — §1n**;
-  G1: atraso sem carga; G2: área 111×; G3: 2/4).
+  G1: ~~atraso sem carga 35,50 ps~~ **com carga 44.108 ps > 44,759 —
+  INVERTEU, §1o**; G2: área 111×; G3: 2/4).
   Regra de parada: nada de foundry/máscara/PDK enquanto G1–G3 abertos.
-- KPIs consolidados: **51 PASS / 4 FAIL / 51 INFO** — todos os FAILs do
-  projeto são o mesmo erro de distribuição (raiz III-b), registrado.
+- KPIs consolidados: **52 PASS / 6 FAIL / 60 INFO** — FAILs =
+  erro de distribuição (raiz III-b) + atraso com carga (G1, §1o),
+  todos categorizados e explícitos.
 
 **Teste:** `tests/test_etapa_vi.py` — 7/7 PASS. Suíte completa: **87 PASS, 1 xfail**.
 **Plano TVT-3C/N: etapas I a VI executadas.**
@@ -688,6 +690,64 @@ dinâmico: **G0 FECHADO · G1–G3 abertos · veredito segue CONDICIONADO**.
 **Teste:** `tests/test_etapa_g0b.py` — 6/6 PASS. Suíte completa:
 **98 PASS, 1 xfail**.
 
+## 1o. Pós-plano G1 — atraso COM carga de saída (27/12/2026) — G1 ABERTO (NEGATIVO)
+
+Fecha (negativamente) o gate G1 do plano §9: "tp TVT com carga de saída
+< 44,759 ps (CMOS FO1)". O atraso de 35,50 ps da Etapa V-c era medido
+SEM carga; o próprio plano §1 alertava que a vantagem poderia inverter
+com carga real — **inverteu**.
+
+**Circuito (`scripts_python/etapa_g1_atraso_carga.py` →
+`resultados/etapa_19/`):**
+
+- Saída = dreno d2 (canal sensível — mesma saída do atraso conservador
+  da V-c) como **nó flutuante com C_load = 10 fF**, idêntica ao bench
+  CMOS (`C1 out1 0 10f`); D = 1 µm → C_2D = 1e-10 F/cm.
+- Sem pull externo: o próprio dispositivo define o equilíbrio do nó
+  (I_d2 = 0); fonte real = src a V_S = 0,5 V pelo canal. Probe DC
+  prévio (`_probe_g1_equilibrio.py`): V_eq ~0,40 → ~0,28 V
+  (swing ~123 mV). Drenos d0/d1 permanecem em 0 V.
+- Integração do nó em Python (dV = dt·I_out/C_2D), **exatamente 1 solve
+  BDF1 por passo**, dt adaptativo 0,5 ps → 50 ps, teto 60 ns.
+  **Bug detectado e corrigido:** subiterações com solve duplicavam o
+  relógio interno do DEVSIM (t50 registrado pela metade; após a
+  correção, 2 rodadas independentes convergiram para ~4,4 ns).
+
+**Resultado (`kpis_g1_carga.csv`, 1 PASS / 2 FAIL / 9 INFO):**
+
+| métrica | TVT com carga | CMOS FO1 | razão |
+|---|---|---|---|
+| tp_HL (nó descarrega, borda Vx↑) | 4.382,31 ps | 44,759 ps | 98× |
+| tp_LH (nó recarrega, borda Vx↓) | **44.107,81 ps** | — | 985× |
+| **conservador (gate G1)** | **44,108 ps > 44,759 ps** | — | **FAIL** |
+
+- **Inversão CONFIRMADA:** a vantagem de atraso da V-c (35,50 ps em
+  curto) inverte com carga real. Causa física: a corrente de carga do
+  TVT (~2,9e-4 A/cm = 0,29 µA com D = 1 µm, N_D = 1e15) é ~100× menor
+  que a do NMOS FO1 do PTM 65 nm → τ do nó em dezenas de ns.
+- tp_LH ≫ tp_HL: recarregar o nó (I ~ +2,9e-4 A/cm e decrescente) é
+  ~10× mais lento que descarregar (I ~ −1,8e-3 A/cm).
+- `transiente_convergiu` 0 falhas; fechamento 49,4 % em 60 ns = τ
+  longo (INFO documentado — snap DC fecha no equilíbrio, não é bug).
+
+**KPIs:** FAILs só com categoria `atraso` (`atraso_com_carga_conservador_ps`,
+`vantagem_atraso_com_carga_vs_cmose`) — `test_entregaveis_e_falhas_globais`
+atualizado para reconhecer a categoria (a asserção de que TODO FAIL é
+categorizado e explícito permanece).
+
+**Consequência:** **G1 continua ABERTO**. Caminhos: (a) estágio de saída
+com pull-down ativo (analogia CMOS); (b) Fase C — portões radiais
+(1 portão por dreno) aumentando a corrente de controle; (c)
+reposicionamento como primitiva analógica de controle vetorial
+(critério §6 do plano).
+
+**Docs:** `etapa_vi_consolidacao.py` regenerou `plano_fabricacao.md` com
+G1 dinâmico: **G0 FECHADO · G1 (44.107,81 ps) ABERTO · G2–G3 ABERTOS ·
+veredito segue CONDICIONADO**.
+
+**Teste:** `tests/test_etapa_g1.py` — 4/4 PASS. Suíte completa:
+**102 PASS, 1 xfail**.
+
 ## 2. Inconsistências encontradas (corrigidas / pendentes)
 
 1. **CORRIGIDO** — `scripts_python/extrair_kpis_vtu.py` tinha `BASE` hardcoded no
@@ -768,8 +828,13 @@ dinâmico: **G0 FECHADO · G1–G3 abertos · veredito segue CONDICIONADO**.
    (24/12/2026 — ver §1m: melhor 31,687 %, piso estrutural em (0,0)) →
    **Fase B EXECUTADA e POSITIVA (27/12/2026 — ver §1n: geometria
    fonte-central + fiação g_j = −0,3·v_j−1 → 3,380 %, gate G0
-   FECHADO; custo: G_m ~9× menor)**; (2) G1 — atraso com
-   carga real no DEVSIM; (3) revisão de literatura antes de qualquer
+   FECHADO; custo: G_m ~9× menor)**; (2) G1 — ~~atraso com
+   carga real no DEVSIM~~ **EXECUTADO e NEGATIVO (27/12/2026 — ver
+    §1o: C_load = 10 fF no d2 → tp_HL 4.382 ps, tp_LH 44.108 ps,
+    conservador 44.108 ps >> 44,759 ps CMOS → gate G1 ABERTO; a
+    vantagem de atraso inverte com carga real)**; (3) G2 — área
+    (hoje 111,2×) e/ou Fase C (portões radiais, 1 portão por dreno)
+    para recuperar corrente de controle; (4) revisão de literatura antes de qualquer
    submissão do artigo preliminar.
 5. **Testes de integração Julia/Elmer/ngspice** (re-execução completa) podem
    virar CI local; hoje a regressão cobre pós-processo e KPIs, não a re-execução

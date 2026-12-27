@@ -49,9 +49,10 @@ K_VC = RES / "etapa_14" / "kpis_etapa_vc.csv"
 K_VF = RES / "etapa_15" / "kpis_etapa_vf.csv"
 K_VI = OUT / "kpis_demonstrador_vi.csv"
 K_G0B = RES / "etapa_18" / "kpis_g0b.csv"   # Fase B: config final (g_j=-0,3*v_j-1)
+K_G1 = RES / "etapa_19" / "kpis_g1_carga.csv"  # G1: atraso com carga FO1
 
 TODOS_KPIS = [T01, T02, T03, T04, T05, K_III, K_IIIB, K_IV, K_IVB,
-              K_IVC, K_V, K_VB, K_VC, K_VF, K_VI]
+              K_IVC, K_V, K_VB, K_VC, K_VF, K_VI, K_G1]
 
 
 # ------------------------------------------------------------------ leitura
@@ -97,6 +98,13 @@ def g0_estado():
     nome = "gate_g0_erro_distribuicao_lt_5pct"
     return kval(K_G0B, nome), ("FECHADO" if kstatus(K_G0B, nome) == "PASS"
                                else "ABERTO")
+
+
+def g1_estado():
+    """Gate G1 dinamico: atraso COM carga de saida (Etapa G1, etapa_19)."""
+    nome = "atraso_com_carga_conservador_ps"
+    return kval(K_G1, nome), ("FECHADO" if kstatus(K_G1, nome) == "PASS"
+                              else "ABERTO")
 
 
 # ------------------------------------------------------------------ etapas
@@ -507,6 +515,23 @@ fabricação imediata.
 
 def gera_plano_fabricacao(d):
     g0_val, g0_st = g0_estado()
+    g1_val, g1_st = g1_estado()
+    tp_cms = kval(K_V, "tp_HL_FO1_ps")
+    abertos = [g for g, st in (("G1", g1_st), ("G2", "ABERTO"),
+                               ("G3", "ABERTO")) if st == "ABERTO"]
+    gates_txt = ", ".join(abertos)
+    # motivo (1) do veredito: muda com o estado do G1
+    if g1_st == "ABERTO":
+        motivo1 = (f"gates {gates_txt} abertos — tp com carga {g1_val} ps "
+                   f"> {tp_cms} ps (CMOS FO1): a vantagem de atraso medida "
+                   "**sem carga de saída** inverte com carga real, área "
+                   f"{kval(K_VB, 'area_ratio_TVT_sobre_CMOS')}× a favor do "
+                   "CMOS e 2D com D assumida")
+    else:
+        motivo1 = (f"gates {gates_txt} abertos — G1 fechado (tp com carga "
+                   f"{g1_val} ps < {tp_cms} ps); área "
+                   f"{kval(K_VB, 'area_ratio_TVT_sobre_CMOS')}× a favor do "
+                   "CMOS e 2D com D assumida")
     md = f"""# Plano de fabricação — CONDICIONADO (não autorizado ainda)
 
 **Data:** {TODAY} · **Etapa VI** (plano p.11: "plano de fabricação,
@@ -520,10 +545,7 @@ si só, para autorizar fabricação: os gates abaixo exigem mais.
 
 > **CONDICIONADO — os resultados ATUAIS NÃO justificam fabricação.**
 >
-> Motivos: (1) gates G1–G3 abertos — atraso medido **sem carga de
-> saída** (a vantagem de {d['n_tvt']}/{d['n_total']} métricas pode
-> inverter com carga real), área {kval(K_VB, 'area_ratio_TVT_sobre_CMOS')}×
-> a favor do CMOS e 2D com D assumida; (2) **G0 FECHADO** na Fase B
+> Motivos: (1) {motivo1}; (2) **G0 FECHADO** na Fase B
 > ({g0_val} % < 5 %, geometria fonte-central + fiação g_j = −0,3·v_j−1;
 > base III-b = {kval(K_VB, 'erro_distribuicao_max_pct')} % — registro
 > histórico do requisito funcional).
@@ -536,7 +558,7 @@ si só, para autorizar fabricação: os gates abaixo exigem mais.
 | Gate | Objetivo | Critério de saída | Valor atual | Status |
 |---|---|---|---|---|
 | **G0** | Distribuição precisa | erro máx. < 5 % em TODOS os pontos da grade | {g0_val} % (Fase B; III-b = {kval(K_VB, 'erro_distribuicao_max_pct')} %) | **{g0_st}** |
-| **G1** | Atraso com carga | tp TVT com carga de saída < {kval(K_V, 'tp_HL_FO1_ps')} ps (CMOS FO1) | {kval(K_VC, 'atraso_conservador_ps')} ps (sem carga) | **ABERTO** |
+| **G1** | Atraso com carga | tp TVT com carga de saída < {tp_cms} ps (CMOS FO1) | {g1_val} ps (C_load = 10 fF; sem carga: {kval(K_VC, 'atraso_conservador_ps')} ps) | **{g1_st}** |
 | **G2** | Área competitiva | razão área TVT/CMOS ≤ 10 (meta proposta, a validar) | {kval(K_VB, 'area_ratio_TVT_sobre_CMOS')}× | **ABERTO** |
 | **G3** | Vantagem consolidada | ≥ 3 de 4 métricas com vantagem + G0 cumprido | {d['n_tvt']}/4, G0 {'cumprido' if g0_st == 'FECHADO' else 'falho'} | **ABERTO** |
 
@@ -551,9 +573,12 @@ Só com **G0–G3 fechados** o plano passa de CONDICIONADO para
   Riscos residuais: o ganho de fiação 0,3 reduz o G_m (~9× vs fiação
   unitária) e a tolerância de borda/etching (item 2 abaixo) ainda não
   foi variada contra o gate.
-- **G1 — circuito de carga no DEVSIM:** anexar carga de saída ao
-  transient (fonte real + C_load) e re-medir tp; comparar em FO1 igual
-  ao bench CMOS.
+- **G1 — {g1_st} (Etapa G1, {TODAY}):** carga FO1 de 10 fF (idêntica ao
+  bench CMOS) anexada ao dreno d2 como nó flutuante (equilíbrio I_d2 = 0;
+  fonte real V_S = 0,5 V pelo canal) → tp_HL
+  {kval(K_G1, 'tp_HL_com_carga_ps')} ps · tp_LH
+  {kval(K_G1, 'tp_LH_com_carga_ps')} ps → conservador {g1_val} ps.
+  {"INVERTE com carga real: a corrente de carga do TVT (~µA com N_D = 1e15) é ~100× menor que a do NMOS FO1 do PTM 65 nm → τ do nó em ns. Próximos: estágio de saída com pull-down ativo, portões radiais (Fase C) ou reposicionamento como primitiva analógica de controle vetorial." if g1_st == "ABERTO" else "Gate fechado — vantagem de atraso confirmada com carga real."}
 - **G2 — dimensionalidade:** estimar D realista e/ou migrar para 3D
   (malha 3D DEVSIM); revisar suposição D = 1 µm.
 - **G3 — consolidação:** re-executar `etapa_vb_comparacao.py` com os
@@ -576,13 +601,13 @@ Marcadas como perguntas de projeto, não como decisões:
 ## 5. Regra de parada
 
 Nenhuma decisão de fabricação (foundry, máscara, PDK) é tomada enquanto
-qualquer gate G0–G3 estiver aberto (hoje: G1, G2, G3). Reavaliação: a
-cada ciclo de simulação que fechar um gate, atualizando este documento e
-`kpis_entregaveis_vi.csv`.
+qualquer gate G0–G3 estiver aberto (hoje: {gates_txt or "nenhum"}).
+Reavaliação: a cada ciclo de simulação que fechar um gate, atualizando
+este documento e `kpis_entregaveis_vi.csv`.
 
 ## 6. Critério de sucesso do plano condicional
 
-**AUTORIZADO** ⇔ G0 (erro < 5 %) **E** G1 (tp com carga < {kval(K_V, 'tp_HL_FO1_ps')} ps)
+**AUTORIZADO** ⇔ G0 (erro < 5 %) **E** G1 (tp com carga < {tp_cms} ps)
 **E** G3 (≥ 3/4 métricas). Caso contrário: **CANCELADO/REDIRECIONADO** —
 o dispositivo é reposicionado como primitiva analógica de controle
 vetorial (não como distribuidor softmax de precisão).
@@ -665,7 +690,7 @@ def main():
             "mesmo titulo nos 4 documentos == KPI V-b",
             "PASS" if det_ok else "FAIL"),
         kpi("verdicto_fabricacao", "CONDICIONADO",
-            f"G0 {g0_estado()[1]}; G1-G3 ABERTOS: "
+            f"G0 {g0_estado()[1]}; G1 {g1_estado()[1]}; G2/G3 ABERTOS: "
             "resultados nao justificam fabricacao",
             "INFO"),
         kpi("kpis_consolidados",

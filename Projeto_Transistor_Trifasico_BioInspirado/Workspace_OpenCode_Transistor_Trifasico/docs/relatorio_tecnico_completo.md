@@ -67,6 +67,8 @@ TVT-3C/N (meses 1–12) · **Consolidação:** Etapa VI.
 | etapa_13 | erro_distribuicao_max_pct | 31.101 | < 5 (plano §9, sucesso funcional) |
 | etapa_15 | erro_distribuicao_max_pct | 31.101 | < 5 (plano §9, segue FAIL do TVT) |
 | etapa_16 | erro_distribuicao_max_pct | 31.101 | < 5 (plano §9, sucesso funcional) |
+| etapa_19 | atraso_com_carga_conservador_ps | 44107.81 | max(tp_HL, tp_LH) com C_load = 10 fF; gate G1 [plano §9] |
+| etapa_19 | vantagem_atraso_com_carga_vs_cmose | TVT 44107.8 vs CMOS 44.8 ps | tp com carga < tp_HL CMOS FO1 (44.759 ps) |
 
 A falha estrutural é o **erro de distribuição** (> 5 % exigido): mesma
 raiz em III-b, V-b, V-f e VI — é o requisito funcional não atendido pelo
@@ -88,6 +90,7 @@ ngspice-47):
   python scripts_python/etapa_g0_distribuicao.py
   python scripts_python/etapa_g0b_geometria.py
   python scripts_python/etapa_g0c_busca_wiring.py
+  python scripts_python/etapa_g1_atraso_carga.py
   python scripts_python/etapa_ii_devsim_pilha.py
   python scripts_python/etapa_iii_transporte.py
   python scripts_python/etapa_iiib_portas_isoladas.py
